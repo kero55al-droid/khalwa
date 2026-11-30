@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#26415f">
+<meta name="theme-color" content="#1e3d2f">
 <title>الخلوة</title>
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,68 +16,81 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:#f6f1e7;color:#2b2b28;font-family:'Amiri',serif;font-size:18px;line-height:1.9}
+body{margin:0;background:#f2ecdd;color:#2b2b28;font-family:'Amiri',serif;font-size:18px;line-height:1.9}
 button{font-family:inherit;cursor:pointer}
 h1,h2,h3{margin:0;font-weight:700}
 #app{max-width:680px;margin:0 auto;padding:0 14px 90px}
-.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#26415f,#1d3149);color:#f3ead7;padding:14px 16px 10px;margin:0 -14px 14px;border-radius:0 0 22px 22px;box-shadow:0 4px 18px rgba(20,35,55,.25)}
-.topbar h1{font-size:26px;display:flex;align-items:center;gap:8px}
-.topbar .sub{font-size:14px;opacity:.85;font-family:inherit}
-.tabs{display:flex;gap:8px;margin-top:10px}
-.tabs button{flex:1;background:rgba(255,255,255,.12);color:#f3ead7;border:none;padding:8px 0;border-radius:12px;font-size:16px}
-.tabs button.on{background:#c9a227;color:#26415f;font-weight:700}
-.card{background:#fffdf7;border:1px solid #e8dfc9;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(90,75,40,.06)}
-.card h2{font-size:20px;color:#26415f;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.topbar{position:sticky;top:0;z-index:20;background:#1e3d2f;color:#f3efe4;padding:18px 18px 12px;margin:0 -14px 16px;box-shadow:0 4px 18px rgba(20,40,30,.25)}
+.topbar h1{font-size:30px;display:flex;align-items:center;gap:8px;letter-spacing:.5px}
+.topbar .sub{font-size:15px;opacity:.85;font-family:inherit;margin-top:2px}
+.tabs{display:flex;gap:8px;margin-top:14px;background:rgba(255,255,255,.10);border-radius:999px;padding:5px}
+.tabs button{flex:1;background:transparent;color:#dfe7dc;border:none;padding:9px 0;border-radius:999px;font-size:16px}
+.tabs button.on{background:#f2ecdd;color:#1e3d2f;font-weight:700}
+.card{background:#fffefb;border:1px solid #e6ddc8;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(70,90,70,.07)}
+.card h2{font-size:20px;color:#1e3d2f;display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .card h2 .ico{font-size:22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:#f1e9d5;border:1px solid #e0d3b2;color:#5a4a22;border-radius:999px;padding:5px 13px;font-size:15px}
+.chip{background:#eef0e4;border:1px solid #d8ddc4;color:#3d5544;border-radius:999px;padding:5px 13px;font-size:15px}
 button.chip{cursor:pointer}
-.chip.ghost{background:transparent;border-style:dashed;color:#8a7a55}
-.btn{display:block;width:100%;background:#26415f;color:#f6efdd;border:none;border-radius:14px;padding:13px;font-size:18px;font-weight:700;margin-top:10px}
-.btn.gold{background:#c9a227;color:#26415f}
-.btn.soft{background:#efe6cf;color:#5a4a22}
+.chip.ghost{background:transparent;border-style:dashed;color:#7a8a72}
+.btn{display:block;width:100%;background:#1e3d2f;color:#f2efe2;border:none;border-radius:16px;padding:14px;font-size:18px;font-weight:700;margin-top:10px}
+.btn.gold{background:#4d6f5d;color:#f4f1e4}
+.btn.soft{background:#e8ecdc;color:#3d5544}
 .verse{padding:2px 6px;border-radius:8px;cursor:pointer;transition:background .2s;user-select:text;-webkit-user-select:text}
-.verse .vn{color:#c9a227;font-size:13px;font-weight:700;margin-left:4px;vertical-align:super}
+.verse .vn{color:#4d6f5d;font-size:13px;font-weight:700;margin-left:4px;vertical-align:super}
 .scripture{font-size:21px;line-height:2.15;text-align:justify}
 .scripture p{margin:0 0 6px}
-.muted{color:#8a7a55;font-size:15px}
-.note-soft{background:#f3ecdb;border:1px dashed #d8c89a;border-radius:14px;padding:12px 14px;font-size:16px;color:#6b5a33}
-select,input[type=text],input[type=time],textarea{font-family:inherit;font-size:17px;padding:9px 12px;border:1px solid #d8c89a;border-radius:12px;background:#fffdf7;color:#2b2b28;width:100%}
+.muted{color:#7d8672;font-size:15px}
+.note-soft{background:#f0efe2;border:1px dashed #cfd6b8;border-radius:16px;padding:12px 14px;font-size:16px;color:#4c5c43}
+select,input[type=text],input[type=time],textarea{font-family:inherit;font-size:17px;padding:9px 12px;border:1px solid #d3d9bf;border-radius:12px;background:#fffefb;color:#2b2b28;width:100%}
 textarea{min-height:110px;resize:vertical;line-height:1.8}
 .row{display:flex;gap:10px}.row>*{flex:1}
-.sheet{position:fixed;inset:auto 0 0 0;z-index:50;background:#fffdf7;border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto;animation:up .22s ease}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:50;background:#fffefb;border-radius:26px 26px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto;animation:up .22s ease}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .scrim{position:fixed;inset:0;background:rgba(20,25,35,.45);z-index:40}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .sw{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9b98e;cursor:pointer}
 input[type=color]{width:52px;height:40px;border:none;background:none;padding:0;cursor:pointer}
-.qa{border:1px solid #e8dfc9;border-radius:14px;padding:10px 14px;margin:8px 0;background:#fff}
-.qa .q{font-weight:700;color:#26415f;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-.qa .a{display:none;margin-top:8px;color:#4a4231;border-top:1px dashed #e0d3b2;padding-top:8px}
+.qa{border:1px solid #e6ddc8;border-radius:16px;padding:10px 14px;margin:8px 0;background:#fff}
+.qa .q{font-weight:700;color:#1e3d2f;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.qa .a{display:none;margin-top:8px;color:#4a4636;border-top:1px dashed #e0d9bd;padding-top:8px}
 .qa.open .a{display:block}
 .mem-word{display:inline-block;min-width:1.2em;padding:0 2px;border-radius:6px}
-.mem-gap{background:#e9dfc6;color:transparent;cursor:pointer;border-bottom:2px dashed #c9a227;min-width:2.2em}
-.mem-gap.peek{color:#26415f;background:#f6ecd2}
+.mem-gap{background:#e6ead8;color:transparent;cursor:pointer;border-bottom:2px dashed #4d6f5d;min-width:2.2em}
+.mem-gap.peek{color:#1e3d2f;background:#eef1e0}
 .steps{display:flex;gap:6px;margin:8px 0 12px}
-.steps button{flex:1;border:1px solid #d8c89a;background:#fffdf7;border-radius:10px;padding:7px 2px;font-size:14px;color:#5a4a22}
-.steps button.on{background:#26415f;color:#f6efdd;border-color:#26415f}
-.streak{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#2b4a6f,#1d3149);color:#f3ead7;border-radius:18px;padding:14px 16px;margin:12px 0}
-.streak .num{font-size:30px;font-weight:700;color:#c9a227}
+.steps button{flex:1;border:1px solid #d3d9bf;background:#fffefb;border-radius:10px;padding:7px 2px;font-size:14px;color:#3d5544}
+.steps button.on{background:#1e3d2f;color:#f2efe2;border-color:#1e3d2f}
+.hero{background:#4d6f5d;color:#f6f4e9;border-radius:28px;padding:26px 22px;margin:14px 0 16px;box-shadow:0 6px 20px rgba(45,70,55,.22)}
+.hero .kick{font-size:16px;opacity:.92;margin-bottom:6px}
+.hero .big{font-size:30px;font-weight:700;line-height:1.5;margin-bottom:8px}
+.hero .small{font-size:17px;opacity:.95;line-height:1.9}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 6px}
+.stat{background:#fffefb;border:1px solid #e6ddc8;border-radius:20px;padding:14px 6px 10px;text-align:center;box-shadow:0 2px 8px rgba(70,90,70,.06)}
+.stat .n{font-size:30px;font-weight:700;color:#1e3d2f;line-height:1.2}
+.stat .l{font-size:14px;color:#7d8672;margin-top:2px}
 .books{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.books button{background:#fffdf7;border:1px solid #e8dfc9;border-radius:12px;padding:10px 6px;font-size:16px;font-family:inherit;color:#2b2b28}
-.books button .cnt{display:block;font-size:12px;color:#8a7a55}
+.books button{background:#fffefb;border:1px solid #e6ddc8;border-radius:14px;padding:10px 6px;font-size:16px;font-family:inherit;color:#2b2b28}
+.books button .cnt{display:block;font-size:12px;color:#7d8672}
 .chgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.chgrid button{background:#fffdf7;border:1px solid #e0d3b2;border-radius:10px;padding:9px 0;font-size:16px;font-family:inherit}
-.hit{border-bottom:1px solid #eee2c8;padding:8px 4px;cursor:pointer}
-.hit .ref{color:#26415f;font-weight:700;font-size:15px}
-.back{background:none;border:none;color:#c9a227;font-size:16px;padding:4px 0}
-.toast{position:fixed;bottom:26px;right:50%;transform:translateX(50%);background:#26415f;color:#f6efdd;padding:10px 22px;border-radius:999px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;font-size:15px}
+.chgrid button{background:#fffefb;border:1px solid #dcdfc6;border-radius:12px;padding:9px 0;font-size:16px;font-family:inherit}
+.hit{border-bottom:1px solid #eee8d4;padding:8px 4px;cursor:pointer}
+.hit .ref{color:#1e3d2f;font-weight:700;font-size:15px}
+.back{background:none;border:none;color:#4d6f5d;font-size:16px;padding:4px 0;font-weight:700}
+.toast{position:fixed;bottom:26px;right:50%;transform:translateX(50%);background:#1e3d2f;color:#f2efe2;padding:10px 22px;border-radius:999px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;font-size:15px}
 .done-flag{color:#2e7d4f;font-weight:700}
 .xr-sheet .verse{cursor:default}
-.footer-note{text-align:center;color:#a49572;font-size:13px;margin-top:18px}
-.memverse-box{background:linear-gradient(135deg,#fdf6e0,#f7ecc9);border:1px solid #e3cf96;border-radius:16px;padding:14px;font-size:21px;line-height:2;text-align:center}
-.remind-bar{background:#fdf3d7;border:1px solid #ecd28f;border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px;color:#6b5420}
+.footer-note{text-align:center;color:#9a9a82;font-size:13px;margin-top:18px}
+.memverse-box{background:linear-gradient(135deg,#f2f4e4,#e9eedb);border:1px solid #d3dab5;border-radius:18px;padding:14px;font-size:21px;line-height:2;text-align:center}
+.remind-bar{background:#f1f3e2;border:1px solid #d4dab4;border-radius:16px;padding:10px 14px;margin:12px 0;font-size:15px;color:#4c5c33}
 label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
+.planbar{height:10px;background:#e4e7d6;border-radius:999px;overflow:hidden;margin:8px 0}
+.planbar>div{height:100%;background:#4d6f5d;border-radius:999px;transition:width .3s}
+.plangrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;max-height:300px;overflow-y:auto;padding:2px}
+.plangrid button{border:1px solid #dcdfc6;background:#fffefb;border-radius:10px;padding:6px 0;font-size:14px;font-family:inherit;color:#3d5544}
+.plangrid button.pdone{background:#4d6f5d;color:#f4f1e4;border-color:#4d6f5d}
+.plangrid button.ptoday{box-shadow:0 0 0 2px #1e3d2f}
+.chip.pcur{background:#1e3d2f;color:#f2efe2;border-color:#1e3d2f}
 </style>
 </head>
 <body>
@@ -110,7 +123,10 @@ let HL=LS.get('hl',{});          // {"b:c:v": "#rrggbb"}
 let NOTES=LS.get('notes',{});    // {dateISO:{b,c,text}}
 let DONE=LS.get('done',{});      // {dateISO:{b,c}}
 let MEMREF=LS.get('memref',{});  // {"b:c": verseNum}
-let SETTINGS=LS.get('settings',{remind:false,time:'20:00'});
+let SETTINGS=LS.get('settings',{remind:false,time:'20:00',plan:null});
+let PLANREAD=LS.get('planread',{}); // {planDayIdx:["b:c",...]}
+let FLAT=[],FLATIDX={},FLATDAY=[];  // flat chapter list + plan day map
+const PLAN_DAYS=365;
 let CONTENTS={};                 // {"b-c": contentJson | null}
 let state={tab:'khalwa',b:42,c:0,dayB:42,dayC:0};
 
@@ -176,7 +192,7 @@ function verseTap(key,b,c,v){
   const presets=['#f7d54d','#8fd18b','#f5a3b7','#8ec9ef','#f3b26b','#c3a5e8'];
   const cur=HL[key];
   let h=`<div class="scrim" onclick="closeSheet()"></div><div class="sheet">
-    <h3 style="color:#26415f">${refStr(b,c,v)}</h3>
+    <h3 style="color:#1e3d2f">${refStr(b,c,v)}</h3>
     <div class="muted" style="margin-bottom:6px">${BIBLE.b[b].c[c][v-1]}</div>
     <div style="font-weight:700;margin-top:6px">ظلّلها باللون اللي يعجبك:</div>
     <div class="swatches">`;
@@ -200,7 +216,7 @@ function closeSheet(){document.querySelectorAll('.scrim,.sheet').forEach(e=>e.re
 /* cross-ref sheet */
 function showXR(b,c,v1,v2,label){
   let h=`<div class="scrim" onclick="closeSheet()"></div><div class="sheet xr-sheet">
-    <h3 style="color:#26415f">${label}</h3><div class="scripture">`;
+    <h3 style="color:#1e3d2f">${label}</h3><div class="scripture">`;
   for(let v=v1;v<=Math.min(v2,BIBLE.b[b].c[c].length);v++)h+=`<span class="verse"><span class="vn">${arNum(v)}</span>${BIBLE.b[b].c[c][v-1]}</span> `;
   h+=`</div><div class="row" style="margin-top:10px">
     <button class="btn soft" onclick="copyXR(${b},${c},${v1},${v2})">نسخ</button>
@@ -216,6 +232,29 @@ function copyXR(b,c,v1,v2){
 }
 
 /* ================= Tabs / views ================= */
+/* ---------- Reading plan (optional, whole Bible in a year) ---------- */
+function buildFlat(){
+  FLAT=[];FLATIDX={};FLATDAY=new Array(1189);
+  BIBLE.b.forEach((bk,b)=>bk.c.forEach((_,c)=>{FLATIDX[b+':'+c]=FLAT.length;FLAT.push([b,c]);}));
+  for(let d=0;d<PLAN_DAYS;d++){const s=d*3+Math.min(d,94),l=3+(d<94?1:0);for(let k=s;k<s+l;k++)FLATDAY[k]=d;}
+}
+function planPortion(i){const s=i*3+Math.min(i,94),l=3+(i<94?1:0);return FLAT.slice(s,s+l);}
+function planLabel(list){
+  const a=list[0],z=list[list.length-1],n1=BIBLE.b[a[0]].n,n2=BIBLE.b[z[0]].n;
+  if(a[0]===z[0])return a[1]===z[1]?n1+' '+arNum(a[1]+1):n1+' '+arNum(a[1]+1)+'–'+arNum(z[1]+1);
+  return n1+' '+arNum(a[1]+1)+' – '+n2+' '+arNum(z[1]+1);
+}
+function planTodayIdx(){
+  if(!SETTINGS.plan)return 0;
+  const diff=Math.floor((new Date(todayISO()+'T00:00:00')-new Date(SETTINGS.plan.start+'T00:00:00'))/86400000);
+  return Math.max(0,Math.min(PLAN_DAYS-1,diff));
+}
+function planDayDone(i){return (PLANREAD[i]||[]).length>=planPortion(i).length;}
+function planCompleteDays(){let n=0;for(let i=0;i<PLAN_DAYS;i++)if(planDayDone(i))n++;return n;}
+function startPlan(){SETTINGS.plan={start:todayISO()};LS.set('settings',SETTINGS);render();}
+function openPlanDay(i){const p=planPortion(i);state.planPortion=p;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
+function openPlanChapter(b,c){state.dayB=b;state.dayC=c;openDay();}
+
 function showTab(t){state.tab=t;
   document.getElementById('tabKhalwa').classList.toggle('on',t==='khalwa');
   document.getElementById('tabBible').classList.toggle('on',t==='bible');
@@ -243,9 +282,19 @@ function homeHTML(){
       h+=`<div class="remind-bar">🤍 لسه مخلوتش النهاردة… ربنا فرحان بيك وبيتكلم معاك من كلمته.</div>`;
     }
   }
-  h+=`<div class="streak"><div class="num">🔥 ${arNum(streak)}</div>
-    <div><div style="font-weight:700">يوم ورا يوم مع ربنا</div>
-    <div style="font-size:14px;opacity:.85">مجموع أيامك في الخلوة: ${arNum(total)} — وكل يوم بداية جديدة، مفيش زنّ ولا جلد ذات.</div></div></div>`;
+  const chapters=new Set(Object.values(DONE).map(d=>d.b+':'+d.c)).size;
+  const planOn=!!SETTINGS.plan;
+  const pct=planOn?Math.round(planCompleteDays()/PLAN_DAYS*100):0;
+  h+=`<div class="hero">
+    <div class="kick">مساحتك اليومية مع ربنا</div>
+    <div class="big">خد وقتك… واقرأ، افهم، وصَلّي</div>
+    <div class="small">مش سباق إنجاز؛ دي رحلة يومية بتقرّبك من الرب يسوع وتبني علاقة أعمق معاه.</div>
+  </div>`;
+  h+=`<div class="stats">
+    <div class="stat"><div class="n">${arNum(streak)}</div><div class="l">أيام متتالية</div></div>
+    <div class="stat"><div class="n">${arNum(total)}</div><div class="l">خلوات مكتملة</div></div>
+    <div class="stat"><div class="n">${planOn?arNum(pct)+'٪':arNum(chapters)}</div><div class="l">${planOn?'إنجاز خطة السنة':'فصول قريتها'}</div></div>
+  </div>`;
   h+=`<div class="card"><h2><span class="ico">📖</span> قراءة النهاردة</h2>
     <div class="muted">${fmt}</div>
     <div class="row" style="margin-top:8px">
@@ -255,9 +304,26 @@ function homeHTML(){
       <select id="selCh" onchange="state.dayC=+this.value">`;
   BIBLE.b[state.dayB].c.forEach((_,i)=>{h+=`<option value="${i}"${i===state.dayC?' selected':''}>أصحاح ${arNum(i+1)}</option>`;});
   h+=`</select></div>
-    <button class="btn gold" onclick="openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
+    <button class="btn gold" onclick="state.planPortion=null;openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
     ${doneToday?`<div class="muted" style="margin-top:6px">✓ خلوة النهاردة اتسجلت (${refStr(doneToday.b,doneToday.c)})</div>`:''}
   </div>`;
+  // yearly reading plan (optional)
+  h+=`<div class="card"><h2><span class="ico">🗓️</span> خطة السنة — الكتاب كله في سنة</h2>`;
+  if(!planOn){
+    h+=`<div class="muted">حابب تقرا الكتاب المقدس كله في سنة؟ فعّل الخطة وهتديك جزء بسيط كل يوم (٣-٤ أصحاحات)، وتفتحه في خلوة النهاردة بدوسة واحدة.</div>
+    <button class="btn soft" onclick="startPlan()">فعّل خطة السنة</button>`;
+  }else{
+    const ti=planTodayIdx();
+    h+=`<div class="muted">اليوم ${arNum(ti+1)} من ${arNum(PLAN_DAYS)} — إنجازك: ${arNum(pct)}٪</div>
+    <div class="planbar"><div style="width:${pct}%"></div></div>
+    <div style="margin:8px 0"><b>جزء النهاردة:</b> ${planLabel(planPortion(ti))} ${planDayDone(ti)?'<span class="done-flag">✓ خلص</span>':''}</div>
+    <button class="btn gold" onclick="openPlanDay(${ti})">اقرأ جزء النهاردة في الخلوة</button>
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:#1e3d2f;font-weight:700">تصفّح أيام الخطة</summary><div class="plangrid">`;
+    for(let i=0;i<PLAN_DAYS;i++){h+=`<button class="${planDayDone(i)?'pdone ':''}${i===ti?'ptoday':''}" onclick="openPlanDay(${i})">${arNum(i+1)}</button>`;}
+    h+=`</div></details>
+    <button class="back" style="margin-top:8px" onclick="if(confirm('متأكد إنك عايز توقف خطة السنة؟ اللي قريته هيفضل متسجل.')){SETTINGS.plan=null;LS.set('settings',SETTINGS);render()}">أوقف الخطة</button>`;
+  }
+  h+=`</div>`;
   // reminder settings
   h+=`<div class="card"><h2><span class="ico">⏰</span> فكّرني</h2>
     <label class="switch"><input type="checkbox" id="remChk"${SETTINGS.remind?' checked':''} onchange="SETTINGS.remind=this.checked;LS.set('settings',SETTINGS)"> ذكّرني بالخلوة جوّه التطبيق</label>
@@ -266,7 +332,7 @@ function homeHTML(){
   // notes archive
   const days=Object.keys(NOTES).sort().reverse();
   if(days.length){
-    h+=`<div class="card"><details><summary style="font-weight:700;color:#26415f;cursor:pointer">📒 أرشيف ملاحظاتي (${arNum(days.length)})</summary>`;
+    h+=`<div class="card"><details><summary style="font-weight:700;color:#1e3d2f;cursor:pointer">📒 أرشيف ملاحظاتي (${arNum(days.length)})</summary>`;
     days.slice(0,30).forEach(d=>{
       const n=NOTES[d];
       h+=`<div style="border-top:1px dashed #e0d3b2;margin-top:8px;padding-top:8px">
@@ -295,7 +361,7 @@ function memVerseText(){return BIBLE.b[state.dayB].c[state.dayC][memState.v-1];}
 function memHTML(){
   const words=memVerseText().split(/\s+/);
   const step=memState.step;
-  let h=`<div style="font-weight:700;color:#26415f">آية النهاردة: ${refStr(state.dayB,state.dayC,memState.v)}</div>`;
+  let h=`<div style="font-weight:700;color:#1e3d2f">آية النهاردة: ${refStr(state.dayB,state.dayC,memState.v)}</div>`;
   h+=`<div class="row" style="margin:8px 0"><select onchange="memState.v=+this.value;MEMREF['${state.dayB}:${state.dayC}']=memState.v;LS.set('memref',MEMREF);render()">`;
   BIBLE.b[state.dayB].c[state.dayC].forEach((x,i)=>{
     const short=x.length>42?x.slice(0,42)+'…':x;
@@ -332,6 +398,11 @@ function dayHTML(){
   const today=todayISO();
   const doneToday=!!DONE[today];
   let h=`<button class="back" onclick="state.view='home';render()">→ رجوع</button>`;
+  if(state.planPortion&&state.planPortion.length>1){
+    h+=`<div class="card" style="padding:12px 14px"><div class="muted" style="margin-bottom:6px">جزء النهاردة من خطة السنة:</div><div class="chips">`;
+    state.planPortion.forEach(p=>{h+=`<button class="chip${p[0]===b&&p[1]===c?' pcur':''}" onclick="openPlanChapter(${p[0]},${p[1]})">${BIBLE.b[p[0]].n} ${arNum(p[1]+1)}</button>`;});
+    h+=`</div></div>`;
+  }
   // 1. النص
   h+=`<div class="card"><h2><span class="ico">📖</span> ${refStr(b,c)}</h2>
     <div class="muted" style="margin-bottom:8px">دوس على أي آية عشان تظلّلها أو تنسخها</div>
@@ -345,10 +416,10 @@ function dayHTML(){
     // 2. الشرح
     h+=`<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2>`;
     if(ct.title)h+=`<div style="font-weight:700;font-size:19px;margin-bottom:6px">${ct.title}</div>`;
-    if(ct.background)h+=`<div style="margin-bottom:8px"><span style="color:#c9a227;font-weight:700">الخلفية: </span>${ct.background}</div>`;
+    if(ct.background)h+=`<div style="margin-bottom:8px"><span style="color:#4d6f5d;font-weight:700">الخلفية: </span>${ct.background}</div>`;
     h+=ct.explanation.split(/\n\n+/).map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
     if(ct.crossRefs&&ct.crossRefs.length){
-      h+=`<div style="font-weight:700;color:#26415f;margin:10px 0 6px">🔗 شواهد مرتبطة:</div><div class="chips">`;
+      h+=`<div style="font-weight:700;color:#1e3d2f;margin:10px 0 6px">🔗 شواهد مرتبطة:</div><div class="chips">`;
       ct.crossRefs.forEach((r,i)=>{h+=`<button class="chip" onclick='showXR(${r.b},${r.c},${r.v1},${r.v2},${JSON.stringify(r.label)})'>${r.label}</button>`;});
       h+=`</div>`;
     }
@@ -361,7 +432,7 @@ function dayHTML(){
     }
     // 4. آية الحفظ
     h+=`<div class="card"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2>
-      <div class="memverse-box">${BIBLE.b[b].c[c][ct.memoryVerse.v-1]}<div style="font-size:15px;color:#8a6a1f;margin-top:4px">${refStr(b,c,ct.memoryVerse.v)}</div></div>`;
+      <div class="memverse-box">${BIBLE.b[b].c[c][ct.memoryVerse.v-1]}<div style="font-size:15px;color:#4d6f5d;margin-top:4px">${refStr(b,c,ct.memoryVerse.v)}</div></div>`;
     if(ct.memoryVerse.why)h+=`<div class="muted" style="margin-top:6px">ليه الآية دي؟ ${ct.memoryVerse.why}</div>`;
     h+=`</div>`;
   }else{
@@ -394,6 +465,10 @@ function dayHTML(){
 function finishDay(){
   DONE[todayISO()]={b:state.dayB,c:state.dayC};
   LS.set('done',DONE);
+  if(SETTINGS.plan){
+    const fi=FLATIDX[state.dayB+':'+state.dayC];
+    if(fi!=null){const di=FLATDAY[fi];const arr=PLANREAD[di]=PLANREAD[di]||[];const key=state.dayB+':'+state.dayC;if(!arr.includes(key))arr.push(key);LS.set('planread',PLANREAD);}
+  }
   render();
   setTimeout(()=>toast('ربنا يبارك وقتك معاه 🤍🔥'),100);
   window.scrollTo({top:0,behavior:'smooth'});
@@ -490,6 +565,7 @@ async function boot(){
   }catch(e){
     const r=await fetch('bible.json');BIBLE=await r.json();
   }
+  buildFlat();
   // default khalwa chapter: continue from last done chapter
   const days=Object.keys(DONE).sort();
   if(days.length){
