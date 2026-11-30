@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26415f">
+<title>الخلوة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<link rel="icon" type="image/png" href="23-icon-192.png">
+<link rel="apple-touch-icon" href="23-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f6f1e7;color:#2b2b28;font-family:'Amiri',serif;font-size:18px;line-height:1.9}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3{margin:0;font-weight:700}
+#app{max-width:680px;margin:0 auto;padding:0 14px 90px}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#26415f,#1d3149);color:#f3ead7;padding:14px 16px 10px;margin:0 -14px 14px;border-radius:0 0 22px 22px;box-shadow:0 4px 18px rgba(20,35,55,.25)}
+.topbar h1{font-size:26px;display:flex;align-items:center;gap:8px}
+.topbar .sub{font-size:14px;opacity:.85;font-family:inherit}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{flex:1;background:rgba(255,255,255,.12);color:#f3ead7;border:none;padding:8px 0;border-radius:12px;font-size:16px}
+.tabs button.on{background:#c9a227;color:#26415f;font-weight:700}
+.card{background:#fffdf7;border:1px solid #e8dfc9;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(90,75,40,.06)}
+.card h2{font-size:20px;color:#26415f;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card h2 .ico{font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#f1e9d5;border:1px solid #e0d3b2;color:#5a4a22;border-radius:999px;padding:5px 13px;font-size:15px}
+button.chip{cursor:pointer}
+.chip.ghost{background:transparent;border-style:dashed;color:#8a7a55}
+.btn{display:block;width:100%;background:#26415f;color:#f6efdd;border:none;border-radius:14px;padding:13px;font-size:18px;font-weight:700;margin-top:10px}
+.btn.gold{background:#c9a227;color:#26415f}
+.btn.soft{background:#efe6cf;color:#5a4a22}
+.verse{padding:2px 6px;border-radius:8px;cursor:pointer;transition:background .2s;user-select:text;-webkit-user-select:text}
+.verse .vn{color:#c9a227;font-size:13px;font-weight:700;margin-left:4px;vertical-align:super}
+.scripture{font-size:21px;line-height:2.15;text-align:justify}
+.scripture p{margin:0 0 6px}
+.muted{color:#8a7a55;font-size:15px}
+.note-soft{background:#f3ecdb;border:1px dashed #d8c89a;border-radius:14px;padding:12px 14px;font-size:16px;color:#6b5a33}
+select,input[type=text],input[type=time],textarea{font-family:inherit;font-size:17px;padding:9px 12px;border:1px solid #d8c89a;border-radius:12px;background:#fffdf7;color:#2b2b28;width:100%}
+textarea{min-height:110px;resize:vertical;line-height:1.8}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:50;background:#fffdf7;border-radius:22px 22px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.scrim{position:fixed;inset:0;background:rgba(20,25,35,.45);z-index:40}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9b98e;cursor:pointer}
+input[type=color]{width:52px;height:40px;border:none;background:none;padding:0;cursor:pointer}
+.qa{border:1px solid #e8dfc9;border-radius:14px;padding:10px 14px;margin:8px 0;background:#fff}
+.qa .q{font-weight:700;color:#26415f;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.qa .a{display:none;margin-top:8px;color:#4a4231;border-top:1px dashed #e0d3b2;padding-top:8px}
+.qa.open .a{display:block}
+.mem-word{display:inline-block;min-width:1.2em;padding:0 2px;border-radius:6px}
+.mem-gap{background:#e9dfc6;color:transparent;cursor:pointer;border-bottom:2px dashed #c9a227;min-width:2.2em}
+.mem-gap.peek{color:#26415f;background:#f6ecd2}
+.steps{display:flex;gap:6px;margin:8px 0 12px}
+.steps button{flex:1;border:1px solid #d8c89a;background:#fffdf7;border-radius:10px;padding:7px 2px;font-size:14px;color:#5a4a22}
+.steps button.on{background:#26415f;color:#f6efdd;border-color:#26415f}
+.streak{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#2b4a6f,#1d3149);color:#f3ead7;border-radius:18px;padding:14px 16px;margin:12px 0}
+.streak .num{font-size:30px;font-weight:700;color:#c9a227}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.books button{background:#fffdf7;border:1px solid #e8dfc9;border-radius:12px;padding:10px 6px;font-size:16px;font-family:inherit;color:#2b2b28}
+.books button .cnt{display:block;font-size:12px;color:#8a7a55}
+.chgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.chgrid button{background:#fffdf7;border:1px solid #e0d3b2;border-radius:10px;padding:9px 0;font-size:16px;font-family:inherit}
+.hit{border-bottom:1px solid #eee2c8;padding:8px 4px;cursor:pointer}
+.hit .ref{color:#26415f;font-weight:700;font-size:15px}
+.back{background:none;border:none;color:#c9a227;font-size:16px;padding:4px 0}
+.toast{position:fixed;bottom:26px;right:50%;transform:translateX(50%);background:#26415f;color:#f6efdd;padding:10px 22px;border-radius:999px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;font-size:15px}
+.done-flag{color:#2e7d4f;font-weight:700}
+.xr-sheet .verse{cursor:default}
+.footer-note{text-align:center;color:#a49572;font-size:13px;margin-top:18px}
+.memverse-box{background:linear-gradient(135deg,#fdf6e0,#f7ecc9);border:1px solid #e3cf96;border-radius:16px;padding:14px;font-size:21px;line-height:2;text-align:center}
+.remind-bar{background:#fdf3d7;border:1px solid #ecd28f;border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px;color:#6b5420}
+label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <h1>🕊️ الخلوة</h1>
+    <div class="sub" id="todayLine"></div>
+    <div class="tabs">
+      <button id="tabKhalwa" class="on" onclick="showTab('khalwa')">خلوة النهاردة</button>
+      <button id="tabBible" onclick="showTab('bible')">الكتاب المقدس</button>
+    </div>
+  </div>
+  <div id="view"></div>
+  <div class="footer-note">كل بياناتك (تظليل، ملاحظات، تقدّمك) بتتحفظ على جهازك بس 🤍<br>الترجمة: فان دايك — مِلك عام</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ================= Data ================= */
+let BIBLE=null; // {b:[{n,c:[[v...]...]}]}
+const ARD='٠١٢٣٤٥٦٧٨٩';
+const arNum=n=>String(n).replace(/\d/g,d=>ARD[d]);
+const norm=s=>s.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const refStr=(b,c,v)=>BIBLE.b[b].n+' '+arNum(c+1)+(v?':'+arNum(v):'');
+const LS={
+  get(k,d){try{const v=localStorage.getItem('kh.'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){localStorage.setItem('kh.'+k,JSON.stringify(v))}
+};
+let HL=LS.get('hl',{});          // {"b:c:v": "#rrggbb"}
+let NOTES=LS.get('notes',{});    // {dateISO:{b,c,text}}
+let DONE=LS.get('done',{});      // {dateISO:{b,c}}
+let MEMREF=LS.get('memref',{});  // {"b:c": verseNum}
+let SETTINGS=LS.get('settings',{remind:false,time:'20:00'});
+let CONTENTS={};                 // {"b-c": contentJson | null}
+let state={tab:'khalwa',b:42,c:0,dayB:42,dayC:0};
+
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1800);}
+function copyText(t,m){
+  const done=()=>toast(m||'اتنسخ ✓');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done));}
+  else fallbackCopy(t,done);
+}
+function fallbackCopy(t,cb){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){toast('مش قادر أعمل نسخ')}document.body.removeChild(ta);}
+
+/* ================= Streak ================= */
+function streakInfo(){
+  const dates=Object.keys(DONE).sort();
+  const total=dates.length;
+  let streak=0;
+  let d=new Date();
+  if(!DONE[todayISO()]) d.setDate(d.getDate()-1); // today not done yet -> count up to yesterday, no guilt
+  for(;;){
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(DONE[iso]){streak++;d.setDate(d.getDate()-1);}else break;
+  }
+  return{streak,total};
+}
+
+/* ================= Content ================= */
+async function getContent(b,c){
+  const k=b+'-'+c;
+  if(k in CONTENTS)return CONTENTS[k];
+  try{
+    const r=await fetch('content-'+(b+1)+'.json');
+    if(!r.ok)throw 0;
+    const book=await r.json();
+    CONTENTS[k]=book[String(c+1)]||null;
+  }catch(e){CONTENTS[k]=null;}
+  return CONTENTS[k];
+}
+
+/* ================= Rendering helpers ================= */
+function verseHTML(b,c,v){
+  const key=b+':'+c+':'+v;
+  const col=HL[key];
+  const style=col?` style="background:${col}4d"`:'' ;
+  return `<span class="verse" data-k="${key}" onclick="verseTap('${key}',${b},${c},${v})"${style}><span class="vn">${arNum(v)}</span>${BIBLE.b[b].c[c][v-1]}</span> `;
+}
+function chapterHTML(b,c){
+  let h='<p>';
+  for(let v=1;v<=BIBLE.b[b].c[c].length;v++)h+=verseHTML(b,c,v);
+  return h+'</p>';
+}
+function chapterPlainText(b,c){
+  let t=refStr(b,c)+'\n\n';
+  BIBLE.b[b].c[c].forEach((x,i)=>{t+=arNum(i+1)+'. '+x+'\n';});
+  return t;
+}
+
+/* highlight sheet */
+let sheetKey=null;
+function verseTap(key,b,c,v){
+  sheetKey={key,b,c,v};
+  const presets=['#f7d54d','#8fd18b','#f5a3b7','#8ec9ef','#f3b26b','#c3a5e8'];
+  const cur=HL[key];
+  let h=`<div class="scrim" onclick="closeSheet()"></div><div class="sheet">
+    <h3 style="color:#26415f">${refStr(b,c,v)}</h3>
+    <div class="muted" style="margin-bottom:6px">${BIBLE.b[b].c[c][v-1]}</div>
+    <div style="font-weight:700;margin-top:6px">ظلّلها باللون اللي يعجبك:</div>
+    <div class="swatches">`;
+  presets.forEach(p=>{h+=`<div class="sw" style="background:${p};${cur===p?'outline:3px solid #26415f':''}" onclick="setHL('${p}')"></div>`;});
+  h+=`<input type="color" id="customCol" value="${cur||'#f7d54d'}" title="لون تاني" onchange="setHL(this.value)">`;
+  h+=`</div><div class="row">
+    <button class="btn soft" onclick="copyText(BIBLE.b[${b}].c[${c}][${v-1}]+' — '+refStr(${b},${c},${v}))">نسخ الآية</button>
+    ${cur?`<button class="btn soft" onclick="setHL(null)">شيل التظليل</button>`:''}
+  </div>
+  <button class="btn" onclick="closeSheet()">تمام</button></div>`;
+  document.body.insertAdjacentHTML('beforeend',h);
+}
+function setHL(col){
+  const{key,b,c}=sheetKey;
+  if(col)HL[key]=col;else delete HL[key];
+  LS.set('hl',HL);
+  closeSheet();render();
+}
+function closeSheet(){document.querySelectorAll('.scrim,.sheet').forEach(e=>e.remove());}
+
+/* cross-ref sheet */
+function showXR(b,c,v1,v2,label){
+  let h=`<div class="scrim" onclick="closeSheet()"></div><div class="sheet xr-sheet">
+    <h3 style="color:#26415f">${label}</h3><div class="scripture">`;
+  for(let v=v1;v<=Math.min(v2,BIBLE.b[b].c[c].length);v++)h+=`<span class="verse"><span class="vn">${arNum(v)}</span>${BIBLE.b[b].c[c][v-1]}</span> `;
+  h+=`</div><div class="row" style="margin-top:10px">
+    <button class="btn soft" onclick="copyXR(${b},${c},${v1},${v2})">نسخ</button>
+    <button class="btn soft" onclick="closeSheet();gotoChapter(${b},${c},${v1})">افتح الأصحاح</button>
+  </div>
+  <button class="btn" onclick="closeSheet()">قفل</button></div>`;
+  document.body.insertAdjacentHTML('beforeend',h);
+}
+function copyXR(b,c,v1,v2){
+  let t=refStr(b,c,v1)+(v2>v1?'-'+arNum(v2):'')+'\n';
+  for(let v=v1;v<=v2;v++)t+=arNum(v)+'. '+BIBLE.b[b].c[c][v-1]+'\n';
+  copyText(t);
+}
+
+/* ================= Tabs / views ================= */
+function showTab(t){state.tab=t;
+  document.getElementById('tabKhalwa').classList.toggle('on',t==='khalwa');
+  document.getElementById('tabBible').classList.toggle('on',t==='bible');
+  render();
+}
+function gotoChapter(b,c,v){
+  state.tab='bible';
+  document.getElementById('tabKhalwa').classList.remove('on');
+  document.getElementById('tabBible').classList.add('on');
+  bibleView={mode:'chapter',b,c,scrollV:v||1};
+  render();
+}
+
+/* ---------- Khalwa home ---------- */
+function homeHTML(){
+  const{streak,total}=streakInfo();
+  const today=todayISO();
+  const doneToday=DONE[today];
+  const fmt=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+  let h='';
+  // reminder banner
+  if(SETTINGS.remind&&!doneToday){
+    const now=new Date();const[hh,mm]=SETTINGS.time.split(':').map(Number);
+    if(now.getHours()>hh||(now.getHours()===hh&&now.getMinutes()>=mm)){
+      h+=`<div class="remind-bar">🤍 لسه مخلوتش النهاردة… ربنا فرحان بيك وبيتكلم معاك من كلمته.</div>`;
+    }
+  }
+  h+=`<div class="streak"><div class="num">🔥 ${arNum(streak)}</div>
+    <div><div style="font-weight:700">يوم ورا يوم مع ربنا</div>
+    <div style="font-size:14px;opacity:.85">مجموع أيامك في الخلوة: ${arNum(total)} — وكل يوم بداية جديدة، مفيش زنّ ولا جلد ذات.</div></div></div>`;
+  h+=`<div class="card"><h2><span class="ico">📖</span> قراءة النهاردة</h2>
+    <div class="muted">${fmt}</div>
+    <div class="row" style="margin-top:8px">
+      <select id="selBook" onchange="state.dayB=+this.value;render()">`;
+  BIBLE.b.forEach((bk,i)=>{h+=`<option value="${i}"${i===state.dayB?' selected':''}>${bk.n}</option>`;});
+  h+=`</select>
+      <select id="selCh" onchange="state.dayC=+this.value">`;
+  BIBLE.b[state.dayB].c.forEach((_,i)=>{h+=`<option value="${i}"${i===state.dayC?' selected':''}>أصحاح ${arNum(i+1)}</option>`;});
+  h+=`</select></div>
+    <button class="btn gold" onclick="openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
+    ${doneToday?`<div class="muted" style="margin-top:6px">✓ خلوة النهاردة اتسجلت (${refStr(doneToday.b,doneToday.c)})</div>`:''}
+  </div>`;
+  // reminder settings
+  h+=`<div class="card"><h2><span class="ico">⏰</span> فكّرني</h2>
+    <label class="switch"><input type="checkbox" id="remChk"${SETTINGS.remind?' checked':''} onchange="SETTINGS.remind=this.checked;LS.set('settings',SETTINGS)"> ذكّرني بالخلوة جوّه التطبيق</label>
+    <div class="row" style="margin-top:8px;align-items:center"><input type="time" id="remTime" value="${SETTINGS.time}" onchange="SETTINGS.time=this.value;LS.set('settings',SETTINGS)"><span class="muted">لو فتحت التطبيق بعد الوقت ده ولسه مخلوتش، هلاقي كلمة حنينة مستنياك.</span></div>
+  </div>`;
+  // notes archive
+  const days=Object.keys(NOTES).sort().reverse();
+  if(days.length){
+    h+=`<div class="card"><details><summary style="font-weight:700;color:#26415f;cursor:pointer">📒 أرشيف ملاحظاتي (${arNum(days.length)})</summary>`;
+    days.slice(0,30).forEach(d=>{
+      const n=NOTES[d];
+      h+=`<div style="border-top:1px dashed #e0d3b2;margin-top:8px;padding-top:8px">
+        <div class="muted">${d} — ${BIBLE.b[n.b].n} ${arNum(n.c+1)}</div>
+        <div>${n.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div></div>`;
+    });
+    h+=`</details></div>`;
+  }
+  return h;
+}
+
+/* ---------- Khalwa day view ---------- */
+let dayContent=undefined; // undefined=loading, null=none, obj
+let memState={v:1,step:0};
+async function openDay(){
+  state.view='day';
+  dayContent=undefined;
+  render();
+  dayContent=await getContent(state.dayB,state.dayC);
+  const k=state.dayB+':'+state.dayC;
+  memState.v=MEMREF[k]||(dayContent&&dayContent.memoryVerse?dayContent.memoryVerse.v:1);
+  memState.step=0;
+  render();
+}
+function memVerseText(){return BIBLE.b[state.dayB].c[state.dayC][memState.v-1];}
+function memHTML(){
+  const words=memVerseText().split(/\s+/);
+  const step=memState.step;
+  let h=`<div style="font-weight:700;color:#26415f">آية النهاردة: ${refStr(state.dayB,state.dayC,memState.v)}</div>`;
+  h+=`<div class="row" style="margin:8px 0"><select onchange="memState.v=+this.value;MEMREF['${state.dayB}:${state.dayC}']=memState.v;LS.set('memref',MEMREF);render()">`;
+  BIBLE.b[state.dayB].c[state.dayC].forEach((x,i)=>{
+    const short=x.length>42?x.slice(0,42)+'…':x;
+    h+=`<option value="${i+1}"${i+1===memState.v?' selected':''}>${arNum(i+1)}. ${short}</option>`;
+  });
+  h+=`</select></div>`;
+  h+=`<div class="steps">`;
+  const stepNames=['١ اقرأ','٢ خفِ شوية','٣ خفِ أكتر','٤ أول حرف'];
+  for(let s=0;s<4;s++)h+=`<button class="${s===step?'on':''}" onclick="memState.step=${s};render()">${stepNames[s]}</button>`;
+  h+=`</div>`;
+  if(step===0){
+    h+=`<div class="memverse-box">${memVerseText()}</div><div class="muted" style="text-align:center;margin-top:6px">اقرأها بصوت عالي ٣ مرات بتركيز 🤍</div>`;
+  }else{
+    h+=`<div class="memverse-box" style="text-align:right">`;
+    words.forEach((w,i)=>{
+      let hide=false,firstOnly=false;
+      if(step===1)hide=(i%3===2);
+      if(step===2)hide=(i%2===1);
+      if(step===3){hide=true;firstOnly=true;}
+      if(!hide)h+=`<span class="mem-word">${w}</span> `;
+      else if(firstOnly){
+        const fw=w.replace(/^[ًٌٍَُِّْْ]+/,'');
+        h+=`<span class="mem-word mem-gap" onclick="this.classList.toggle('peek')" data-w="${w.replace(/"/g,'&quot;')}">${w[0]}${fw.length>1?'…':''}</span> `;
+      }else{
+        h+=`<span class="mem-word mem-gap" onclick="this.textContent=this.classList.contains('peek')?'${'ـ'.repeat(Math.min(w.length,6))}':this.dataset.w;this.classList.toggle('peek')" data-w="${w.replace(/"/g,'&quot;')}">${'ـ'.repeat(Math.min(w.length,6))}</span> `;
+      }
+    });
+    h+=`</div><div class="muted" style="text-align:center;margin-top:6px">دوس على الفراغ لو عايز تتأكد من الكلمة</div>`;
+  }
+  return h;
+}
+function dayHTML(){
+  const b=state.dayB,c=state.dayC;
+  const today=todayISO();
+  const doneToday=!!DONE[today];
+  let h=`<button class="back" onclick="state.view='home';render()">→ رجوع</button>`;
+  // 1. النص
+  h+=`<div class="card"><h2><span class="ico">📖</span> ${refStr(b,c)}</h2>
+    <div class="muted" style="margin-bottom:8px">دوس على أي آية عشان تظلّلها أو تنسخها</div>
+    <div class="scripture">${chapterHTML(b,c)}</div>
+    <button class="btn soft" onclick="copyText(chapterPlainText(${b},${c}))">📋 نسخ الأصحاح كله</button>
+  </div>`;
+  if(dayContent===undefined){
+    h+=`<div class="card"><div class="muted">بيجهّز الشرح…</div></div>`;
+  }else if(dayContent){
+    const ct=dayContent;
+    // 2. الشرح
+    h+=`<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2>`;
+    if(ct.title)h+=`<div style="font-weight:700;font-size:19px;margin-bottom:6px">${ct.title}</div>`;
+    if(ct.background)h+=`<div style="margin-bottom:8px"><span style="color:#c9a227;font-weight:700">الخلفية: </span>${ct.background}</div>`;
+    h+=ct.explanation.split(/\n\n+/).map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
+    if(ct.crossRefs&&ct.crossRefs.length){
+      h+=`<div style="font-weight:700;color:#26415f;margin:10px 0 6px">🔗 شواهد مرتبطة:</div><div class="chips">`;
+      ct.crossRefs.forEach((r,i)=>{h+=`<button class="chip" onclick='showXR(${r.b},${r.c},${r.v1},${r.v2},${JSON.stringify(r.label)})'>${r.label}</button>`;});
+      h+=`</div>`;
+    }
+    h+=`</div>`;
+    // 3. تأمل
+    if(ct.meditate&&ct.meditate.length){
+      h+=`<div class="card"><h2><span class="ico">🕊️</span> تأمّل</h2><ul style="margin:0;padding-right:20px">`;
+      ct.meditate.forEach(m=>{h+=`<li style="margin-bottom:6px">${m}</li>`;});
+      h+=`</ul></div>`;
+    }
+    // 4. آية الحفظ
+    h+=`<div class="card"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2>
+      <div class="memverse-box">${BIBLE.b[b].c[c][ct.memoryVerse.v-1]}<div style="font-size:15px;color:#8a6a1f;margin-top:4px">${refStr(b,c,ct.memoryVerse.v)}</div></div>`;
+    if(ct.memoryVerse.why)h+=`<div class="muted" style="margin-top:6px">ليه الآية دي؟ ${ct.memoryVerse.why}</div>`;
+    h+=`</div>`;
+  }else{
+    // no content yet
+    h+=`<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2>
+      <div class="note-soft">شرح الأصحاح ده لسه بيتكتب وهيتضاف قريب 🤍<br>النص كامل قدامك فوق، وربنا بيكلمك منه على طول. اسأل نفسك وانت بتقرا: <b>إيه اللي لمسني؟ إيه اللي ربنا بيقوله لي أنا النهاردة؟</b></div></div>`;
+  }
+  // 5. ملاحظاتي
+  const nkey=today;const nval=(NOTES[nkey]&&NOTES[nkey].b===b&&NOTES[nkey].c===c)?NOTES[nkey].text:'';
+  h+=`<div class="card"><h2><span class="ico">✍️</span> ملاحظاتي — إيه اللي خدته النهاردة؟</h2>
+    <textarea id="notesTa" placeholder="اكتب هنا اللي ربنا قاله ليك… (بتتحفظ على موبايلك بس)">${nval.replace(/</g,'&lt;')}</textarea>
+    <div class="muted" id="notesSaved" style="margin-top:4px"></div>
+  </div>`;
+  // 6. طريقة الحفظ
+  h+=`<div class="card"><h2><span class="ico">🧠</span> تعال نحفظها مع بعض</h2>${memHTML()}</div>`;
+  // 7. أسئلة
+  if(dayContent&&dayContent.questions&&dayContent.questions.length){
+    h+=`<div class="card"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>`;
+    dayContent.questions.forEach((q,i)=>{
+      h+=`<div class="qa" onclick="this.classList.toggle('open')"><div class="q"><span>${arNum(i+1)}. ${q.q}</span><span>👁️</span></div><div class="a">${q.a}</div></div>`;
+    });
+    h+=`<div class="muted">دوس على السؤال عشان تشوف الإجابة</div></div>`;
+  }
+  // done
+  h+=doneToday
+    ?`<div class="card" style="text-align:center"><span class="done-flag">✓ خلوة النهاردة اتسجلت — ربنا يفرّح قلبك بيها</span></div>`
+    :`<button class="btn gold" style="font-size:20px" onclick="finishDay()">✓ خلصت خلوة النهاردة</button>`;
+  return h;
+}
+function finishDay(){
+  DONE[todayISO()]={b:state.dayB,c:state.dayC};
+  LS.set('done',DONE);
+  render();
+  setTimeout(()=>toast('ربنا يبارك وقتك معاه 🤍🔥'),100);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- Bible tab ---------- */
+let bibleView={mode:'books'}; // books | chapters | chapter | search
+function bibleHTML(){
+  let h='';
+  if(bibleView.mode==='books'){
+    h+=`<div class="card"><input type="text" id="searchBox" placeholder="🔍 دوّر على كلمة أو آية في الكتاب كله…" onkeydown="if(event.key==='Enter')doSearch(this.value)"></div>`;
+    h+=`<div class="card"><h2><span class="ico">📚</span> أسفار الكتاب المقدس</h2><div class="books">`;
+    BIBLE.b.forEach((bk,i)=>{
+      const ot=i<39;
+      h+=`<button onclick="bibleView={mode:'chapters',b:${i}};render()">${bk.n}<span class="cnt">${arNum(bk.c.length)} أصحاح</span></button>`;
+    });
+    h+=`</div></div>`;
+  }else if(bibleView.mode==='chapters'){
+    const b=bibleView.b;
+    h+=`<button class="back" onclick="bibleView={mode:'books'};render()">→ كل الأسفار</button>`;
+    h+=`<div class="card"><h2>${BIBLE.b[b].n}</h2><div class="chgrid">`;
+    BIBLE.b[b].c.forEach((_,i)=>{h+=`<button onclick="bibleView={mode:'chapter',b:${b},c:${i},scrollV:1};render()">${arNum(i+1)}</button>`;});
+    h+=`</div></div>`;
+  }else if(bibleView.mode==='chapter'){
+    const{b,c}=bibleView;
+    h+=`<button class="back" onclick="bibleView={mode:'chapters',b:${b}};render()">→ ${BIBLE.b[b].n}</button>`;
+    h+=`<div class="card"><h2>${refStr(b,c)}</h2>
+      <div class="muted" style="margin-bottom:8px">دوس على أي آية للتظليل أو النسخ</div>
+      <div class="scripture">${chapterHTML(b,c)}</div>
+      <div class="row">
+        <button class="btn soft" onclick="copyText(chapterPlainText(${b},${c}))">📋 نسخ</button>
+        ${c>0?`<button class="btn soft" onclick="bibleView={mode:'chapter',b:${b},c:${c-1},scrollV:1};render()">السابق</button>`:''}
+        ${c<BIBLE.b[b].c.length-1?`<button class="btn soft" onclick="bibleView={mode:'chapter',b:${b},c:${c+1},scrollV:1};render()">التالي</button>`:''}
+      </div></div>`;
+  }else if(bibleView.mode==='search'){
+    h+=`<button class="back" onclick="bibleView={mode:'books'};render()">→ رجوع</button>`;
+    h+=`<div class="card"><input type="text" id="searchBox" value="${bibleView.q.replace(/"/g,'&quot;')}" placeholder="🔍 دوّر تاني…" onkeydown="if(event.key==='Enter')doSearch(this.value)">
+    <div class="muted" style="margin:6px 0">${arNum(bibleView.hits.length)} نتيجة${bibleView.hits.length>=60?' (أول ٦٠)':''} عن «${bibleView.q}»</div>`;
+    bibleView.hits.forEach(hit=>{
+      h+=`<div class="hit" onclick="gotoChapter(${hit.b},${hit.c},${hit.v})"><div class="ref">${refStr(hit.b,hit.c,hit.v)}</div><div>${hit.t}</div></div>`;
+    });
+    h+=`</div>`;
+  }
+  return h;
+}
+function doSearch(q){
+  q=q.trim();if(!q)return;
+  const nq=norm(q);
+  const hits=[];
+  outer:
+  for(let b=0;b<66;b++)for(let c=0;c<BIBLE.b[b].c.length;c++){
+    const ch=BIBLE.b[b].c[c];
+    for(let v=0;v<ch.length;v++){
+      if(norm(ch[v]).includes(nq)){hits.push({b,c,v:v+1,t:ch[v]});if(hits.length>=60)break outer;}
+    }
+  }
+  bibleView={mode:'search',q,hits};
+  render();
+}
+
+/* ================= Render ================= */
+async function render(){
+  const v=document.getElementById('view');
+  if(state.tab==='khalwa'){
+    v.innerHTML=(state.view==='day')?dayHTML():homeHTML();
+    const ta=document.getElementById('notesTa');
+    if(ta){
+      ta.addEventListener('input',()=>{
+        NOTES[todayISO()]={b:state.dayB,c:state.dayC,text:ta.value};
+        LS.set('notes',NOTES);
+        document.getElementById('notesSaved').textContent='✓ اتحفظت';
+      });
+    }
+  }else{
+    v.innerHTML=bibleHTML();
+  }
+  if(state.tab==='bible'&&bibleView.mode==='chapter'&&bibleView.scrollV>1){
+    const el=document.querySelector(`[data-k="${bibleView.b}:${bibleView.c}:${bibleView.scrollV}"]`);
+    if(el)setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),50);
+    bibleView.scrollV=1;
+  }
+}
+
+/* ================= Boot ================= */
+async function boot(){
+  document.getElementById('todayLine').textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  const CHUNKS=['3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
+  try{
+    const bufs=await Promise.all(CHUNKS.map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})));
+    const total=bufs.reduce((n,b)=>n+b.byteLength,0);
+    const all=new Uint8Array(total);let off=0;
+    for(const b of bufs){all.set(new Uint8Array(b),off);off+=b.byteLength;}
+    BIBLE=JSON.parse(await new Response(new Blob([all]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }catch(e){
+    const r=await fetch('bible.json');BIBLE=await r.json();
+  }
+  // default khalwa chapter: continue from last done chapter
+  const days=Object.keys(DONE).sort();
+  if(days.length){
+    const last=DONE[days[days.length-1]];
+    let nb=last.b,nc=last.c+1;
+    if(nc>=BIBLE.b[nb].c.length){nb++;nc=0;}
+    if(nb<66){state.dayB=nb;state.dayC=nc;}
+  }
+  state.view='home';
+  render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+boot();
+</script>
+</body>
+</html>
