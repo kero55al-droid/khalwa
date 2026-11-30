@@ -38,7 +38,7 @@ button.chip{cursor:pointer}
 .btn.soft{background:#e8ecdc;color:#3d5544}
 .verse{padding:2px 6px;border-radius:8px;cursor:pointer;transition:background .2s;user-select:text;-webkit-user-select:text}
 .verse .vn{color:#4d6f5d;font-size:13px;font-weight:700;margin-left:4px;vertical-align:super}
-.scripture{font-size:21px;line-height:2.15;text-align:justify}
+.scripture{font-size:calc(21px * var(--fs,1));line-height:2.15;text-align:justify}
 .scripture p{margin:0 0 6px}
 .muted{color:#7d8672;font-size:15px}
 .note-soft{background:#f0efe2;border:1px dashed #cfd6b8;border-radius:16px;padding:12px 14px;font-size:16px;color:#4c5c43}
@@ -91,6 +91,16 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
 .plangrid button.pdone{background:#4d6f5d;color:#f4f1e4;border-color:#4d6f5d}
 .plangrid button.ptoday{box-shadow:0 0 0 2px #1e3d2f}
 .chip.pcur{background:#1e3d2f;color:#f2efe2;border-color:#1e3d2f}
+.expl{font-size:calc(18px * var(--fs,1))}
+.expl p,.expl li{font-size:inherit}
+.fsctl{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:12px;z-index:60;display:flex;gap:6px;background:#fffefb;border:1px solid #d8ddc4;border-radius:999px;padding:5px;box-shadow:0 2px 10px rgba(70,90,70,.18)}
+.fsctl button{width:44px;height:44px;border-radius:50%;border:none;background:#1e3d2f;color:#f2efe2;font-size:20px;font-weight:700;line-height:1}
+.tt-toggle{display:flex;gap:8px;margin:8px 0 10px}
+.tt-toggle button{flex:1;background:#eef0e4;border:1px solid #d8ddc4;color:#3d5544;border-radius:999px;padding:8px 0;font-size:16px;font-family:inherit}
+.tt-toggle button.on{background:#1e3d2f;color:#f2efe2;font-weight:700;border-color:#1e3d2f}
+.steps{flex-wrap:wrap}
+.steps button{flex:1 1 22%}
+.stagenav{margin:14px 0}
 </style>
 </head>
 <body>
@@ -107,6 +117,7 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
   <div class="footer-note">كل بياناتك (تظليل، ملاحظات، تقدّمك) بتتحفظ على جهازك بس 🤍<br>الترجمة: فان دايك — مِلك عام</div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="fsctl"><button onclick="fontStep(-1)" title="صغّر الخط">أ−</button><button onclick="fontStep(1)" title="كبّر الخط">أ+</button></div>
 <script>
 'use strict';
 /* ================= Data ================= */
@@ -123,12 +134,19 @@ let HL=LS.get('hl',{});          // {"b:c:v": "#rrggbb"}
 let NOTES=LS.get('notes',{});    // {dateISO:{b,c,text}}
 let DONE=LS.get('done',{});      // {dateISO:{b,c}}
 let MEMREF=LS.get('memref',{});  // {"b:c": verseNum}
-let SETTINGS=LS.get('settings',{remind:false,time:'20:00',plan:null});
+let SETTINGS=LS.get('settings',{remind:false,time:'20:00',plan:null,fs:1});
+function applyFont(){document.documentElement.style.setProperty('--fs',SETTINGS.fs||1);}
+function fontStep(d){
+  let f=(SETTINGS.fs||1)+d*0.1;f=Math.max(0.8,Math.min(1.5,Math.round(f*10)/10));
+  SETTINGS.fs=f;LS.set('settings',SETTINGS);applyFont();
+  toast(f===1?'حجم الخط الطبيعي':(d>0?'كبّرنا الخط ':'صغّرنا الخط ')+Math.round(f*100)+'٪');
+}
+applyFont();
 let PLANREAD=LS.get('planread',{}); // {planDayIdx:["b:c",...]}
 let FLAT=[],FLATIDX={},FLATDAY=[];  // flat chapter list + plan day map
 const PLAN_DAYS=365;
 let CONTENTS={};                 // {"b-c": contentJson | null}
-let state={tab:'khalwa',b:42,c:0,dayB:42,dayC:0};
+let state={tab:'khalwa',b:42,c:0,dayB:42,dayC:0,dayT:'nt'};
 
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
@@ -279,7 +297,7 @@ function homeHTML(){
   if(SETTINGS.remind&&!doneToday){
     const now=new Date();const[hh,mm]=SETTINGS.time.split(':').map(Number);
     if(now.getHours()>hh||(now.getHours()===hh&&now.getMinutes()>=mm)){
-      h+=`<div class="remind-bar">🤍 لسه مخلوتش النهاردة… ربنا فرحان بيك وبيتكلم معاك من كلمته.</div>`;
+      h+=`<div class="remind-bar">🤍 لسه ماخدتش خلوتك… ربنا فرحان بيك وبيتكلم معاك من كلمته.</div>`;
     }
   }
   const chapters=new Set(Object.values(DONE).map(d=>d.b+':'+d.c)).size;
@@ -297,9 +315,13 @@ function homeHTML(){
   </div>`;
   h+=`<div class="card"><h2><span class="ico">📖</span> قراءة النهاردة</h2>
     <div class="muted">${fmt}</div>
+    <div class="tt-toggle">
+      <button class="${state.dayT==='ot'?'on':''}" onclick="if(state.dayT!=='ot'){state.dayT='ot';if(state.dayB>38)state.dayB=0;state.dayC=0;render()}">العهد القديم</button>
+      <button class="${state.dayT==='nt'?'on':''}" onclick="if(state.dayT!=='nt'){state.dayT='nt';if(state.dayB<39)state.dayB=39;state.dayC=0;render()}">العهد الجديد</button>
+    </div>
     <div class="row" style="margin-top:8px">
-      <select id="selBook" onchange="state.dayB=+this.value;render()">`;
-  BIBLE.b.forEach((bk,i)=>{h+=`<option value="${i}"${i===state.dayB?' selected':''}>${bk.n}</option>`;});
+      <select id="selBook" onchange="state.dayB=+this.value;state.dayC=0;render()">`;
+  BIBLE.b.forEach((bk,i)=>{if((i<39)!==(state.dayT==='ot'))return;h+=`<option value="${i}"${i===state.dayB?' selected':''}>${bk.n}</option>`;});
   h+=`</select>
       <select id="selCh" onchange="state.dayC=+this.value">`;
   BIBLE.b[state.dayB].c.forEach((_,i)=>{h+=`<option value="${i}"${i===state.dayC?' selected':''}>أصحاح ${arNum(i+1)}</option>`;});
@@ -327,7 +349,7 @@ function homeHTML(){
   // reminder settings
   h+=`<div class="card"><h2><span class="ico">⏰</span> فكّرني</h2>
     <label class="switch"><input type="checkbox" id="remChk"${SETTINGS.remind?' checked':''} onchange="SETTINGS.remind=this.checked;LS.set('settings',SETTINGS)"> ذكّرني بالخلوة جوّه التطبيق</label>
-    <div class="row" style="margin-top:8px;align-items:center"><input type="time" id="remTime" value="${SETTINGS.time}" onchange="SETTINGS.time=this.value;LS.set('settings',SETTINGS)"><span class="muted">لو فتحت التطبيق بعد الوقت ده ولسه مخلوتش، هلاقي كلمة حنينة مستنياك.</span></div>
+    <div class="row" style="margin-top:8px;align-items:center"><input type="time" id="remTime" value="${SETTINGS.time}" onchange="SETTINGS.time=this.value;LS.set('settings',SETTINGS)"><span class="muted">لو فتحت التطبيق بعد الوقت ده ولسه ماخدتش خلوتك، هلاقي كلمة حنينة مستنياك.</span></div>
   </div>`;
   // notes archive
   const days=Object.keys(NOTES).sort().reverse();
@@ -349,6 +371,7 @@ let dayContent=undefined; // undefined=loading, null=none, obj
 let memState={v:1,step:0};
 async function openDay(){
   state.view='day';
+  state.dayStage=0;
   dayContent=undefined;
   render();
   dayContent=await getContent(state.dayB,state.dayC);
@@ -393,29 +416,57 @@ function memHTML(){
   }
   return h;
 }
+const STAGES=[
+ {k:'text',n:'النص',ico:'📖'},
+ {k:'expl',n:'الشرح',ico:'💡'},
+ {k:'med',n:'تأمل',ico:'🕊️'},
+ {k:'verse',n:'الآية',ico:'⭐'},
+ {k:'notes',n:'ملاحظاتي',ico:'✍️'},
+ {k:'mem',n:'الحفظ',ico:'🧠'},
+ {k:'qa',n:'أسئلة',ico:'❓'}
+];
 function dayHTML(){
   const b=state.dayB,c=state.dayC;
   const today=todayISO();
   const doneToday=!!DONE[today];
+  if(state.dayStage==null)state.dayStage=0;
+  const st=state.dayStage,last=STAGES.length-1;
   let h=`<button class="back" onclick="state.view='home';render()">→ رجوع</button>`;
   if(state.planPortion&&state.planPortion.length>1){
     h+=`<div class="card" style="padding:12px 14px"><div class="muted" style="margin-bottom:6px">جزء النهاردة من خطة السنة:</div><div class="chips">`;
     state.planPortion.forEach(p=>{h+=`<button class="chip${p[0]===b&&p[1]===c?' pcur':''}" onclick="openPlanChapter(${p[0]},${p[1]})">${BIBLE.b[p[0]].n} ${arNum(p[1]+1)}</button>`;});
     h+=`</div></div>`;
   }
-  // 1. النص
-  h+=`<div class="card"><h2><span class="ico">📖</span> ${refStr(b,c)}</h2>
-    <div class="muted" style="margin-bottom:8px">دوس على أي آية عشان تظلّلها أو تنسخها</div>
-    <div class="scripture">${chapterHTML(b,c)}</div>
-    <button class="btn soft" onclick="copyText(chapterPlainText(${b},${c}))">📋 نسخ الأصحاح كله</button>
-  </div>`;
-  if(dayContent===undefined){
-    h+=`<div class="card"><div class="muted">بيجهّز الشرح…</div></div>`;
-  }else if(dayContent){
-    const ct=dayContent;
-    // 2. الشرح
-    h+=`<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2>`;
-    if(ct.title)h+=`<div style="font-weight:700;font-size:19px;margin-bottom:6px">${ct.title}</div>`;
+  h+=`<div class="steps">`;
+  STAGES.forEach((s2,i)=>{h+=`<button class="${i===st?'on':''}" onclick="state.dayStage=${i};render();window.scrollTo({top:0,behavior:'smooth'})">${s2.ico} ${s2.n}</button>`;});
+  h+=`</div>`;
+  h+=stageHTML(st,b,c);
+  h+=`<div class="row stagenav">`;
+  if(st>0)h+=`<button class="btn soft" onclick="state.dayStage=${st-1};render();window.scrollTo({top:0,behavior:'smooth'})">→ السابق: ${STAGES[st-1].n}</button>`;
+  if(st<last)h+=`<button class="btn gold" onclick="state.dayStage=${st+1};render();window.scrollTo({top:0,behavior:'smooth'})">التالي: ${STAGES[st+1].n} ←</button>`;
+  h+=`</div>`;
+  if(st===last){
+    h+=doneToday
+      ?`<div class="card" style="text-align:center"><span class="done-flag">✓ خلوة النهاردة اتسجلت — ربنا يفرّح قلبك بيها</span></div>`
+      :`<button class="btn gold" style="font-size:20px" onclick="finishDay()">✓ خلصت خلوة النهاردة</button>`;
+  }
+  return h;
+}
+function stageHTML(st,b,c){
+  const ct=dayContent; // undefined=loading, null=none, obj
+  const kind=STAGES[st].k;
+  if(kind==='text'){
+    return `<div class="card"><h2><span class="ico">📖</span> ${refStr(b,c)}</h2>
+      <div class="muted" style="margin-bottom:8px">دوس على أي آية عشان تظلّلها أو تنسخها</div>
+      <div class="scripture">${chapterHTML(b,c)}</div>
+      <button class="btn soft" onclick="copyText(chapterPlainText(${b},${c}))">📋 نسخ الأصحاح كله</button></div>`;
+  }
+  if(kind==='expl'){
+    if(ct===undefined)return `<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2><div class="muted">بيجهّز الشرح…</div></div>`;
+    if(!ct)return `<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2>
+      <div class="note-soft">شرح الأصحاح ده لسه بيتكتب وهيتضاف قريب 🤍<br>النص كامل في خطوة «النص»، وربنا بيكلمك منه على طول. اسأل نفسك وانت بتقرا: <b>إيه اللي لمسني؟ إيه اللي ربنا بيقوله لي أنا النهاردة؟</b></div></div>`;
+    let h=`<div class="card expl"><h2><span class="ico">💡</span> الشرح والخلفية</h2>`;
+    if(ct.title)h+=`<div style="font-weight:700;font-size:calc(19px * var(--fs,1));margin-bottom:6px">${ct.title}</div>`;
     if(ct.background)h+=`<div style="margin-bottom:8px"><span style="color:#4d6f5d;font-weight:700">الخلفية: </span>${ct.background}</div>`;
     h+=ct.explanation.split(/\n\n+/).map(p=>`<p style="margin:0 0 8px">${p}</p>`).join('');
     if(ct.crossRefs&&ct.crossRefs.length){
@@ -423,44 +474,44 @@ function dayHTML(){
       ct.crossRefs.forEach((r,i)=>{h+=`<button class="chip" onclick='showXR(${r.b},${r.c},${r.v1},${r.v2},${JSON.stringify(r.label)})'>${r.label}</button>`;});
       h+=`</div>`;
     }
-    h+=`</div>`;
-    // 3. تأمل
-    if(ct.meditate&&ct.meditate.length){
-      h+=`<div class="card"><h2><span class="ico">🕊️</span> تأمّل</h2><ul style="margin:0;padding-right:20px">`;
-      ct.meditate.forEach(m=>{h+=`<li style="margin-bottom:6px">${m}</li>`;});
-      h+=`</ul></div>`;
-    }
-    // 4. آية الحفظ
-    h+=`<div class="card"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2>
+    return h+`</div>`;
+  }
+  if(kind==='med'){
+    if(ct===undefined)return `<div class="card"><h2><span class="ico">🕊️</span> تأمّل</h2><div class="muted">بيجهّز…</div></div>`;
+    if(!ct||!ct.meditate||!ct.meditate.length)return `<div class="card"><h2><span class="ico">🕊️</span> تأمّل</h2>
+      <div class="note-soft">تأملات الأصحاح ده هتتضاف مع الشرح قريب 🤍<br>لحد ما تجي: وقف عند آية لمسّتك من النص، واسأل ربنا بهدوء — <b>إنت عايز تقول لي إيه منها النهاردة؟</b></div></div>`;
+    let h=`<div class="card expl"><h2><span class="ico">🕊️</span> تأمّل</h2><ul style="margin:0;padding-right:20px">`;
+    ct.meditate.forEach(m=>{h+=`<li style="margin-bottom:6px">${m}</li>`;});
+    return h+`</ul></div>`;
+  }
+  if(kind==='verse'){
+    if(ct===undefined)return `<div class="card"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2><div class="muted">بيجهّز…</div></div>`;
+    if(!ct||!ct.memoryVerse)return `<div class="card"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2>
+      <div class="note-soft">اقتراح آية الحفظ هيظهر مع شرح الأصحاح قريب 🤍<br>لحد ما ييجي: اختار آية لمسّتك من النص وخدها معاك في يومك.</div></div>`;
+    let h=`<div class="card expl"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2>
       <div class="memverse-box">${BIBLE.b[b].c[c][ct.memoryVerse.v-1]}<div style="font-size:15px;color:#4d6f5d;margin-top:4px">${refStr(b,c,ct.memoryVerse.v)}</div></div>`;
     if(ct.memoryVerse.why)h+=`<div class="muted" style="margin-top:6px">ليه الآية دي؟ ${ct.memoryVerse.why}</div>`;
-    h+=`</div>`;
-  }else{
-    // no content yet
-    h+=`<div class="card"><h2><span class="ico">💡</span> الشرح والخلفية</h2>
-      <div class="note-soft">شرح الأصحاح ده لسه بيتكتب وهيتضاف قريب 🤍<br>النص كامل قدامك فوق، وربنا بيكلمك منه على طول. اسأل نفسك وانت بتقرا: <b>إيه اللي لمسني؟ إيه اللي ربنا بيقوله لي أنا النهاردة؟</b></div></div>`;
+    return h+`</div>`;
   }
-  // 5. ملاحظاتي
-  const nkey=today;const nval=(NOTES[nkey]&&NOTES[nkey].b===b&&NOTES[nkey].c===c)?NOTES[nkey].text:'';
-  h+=`<div class="card"><h2><span class="ico">✍️</span> ملاحظاتي — إيه اللي خدته النهاردة؟</h2>
-    <textarea id="notesTa" placeholder="اكتب هنا اللي ربنا قاله ليك… (بتتحفظ على موبايلك بس)">${nval.replace(/</g,'&lt;')}</textarea>
-    <div class="muted" id="notesSaved" style="margin-top:4px"></div>
-  </div>`;
-  // 6. طريقة الحفظ
-  h+=`<div class="card"><h2><span class="ico">🧠</span> تعال نحفظها مع بعض</h2>${memHTML()}</div>`;
-  // 7. أسئلة
-  if(dayContent&&dayContent.questions&&dayContent.questions.length){
-    h+=`<div class="card"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>`;
-    dayContent.questions.forEach((q,i)=>{
+  if(kind==='notes'){
+    const nkey=todayISO();const nval=(NOTES[nkey]&&NOTES[nkey].b===b&&NOTES[nkey].c===c)?NOTES[nkey].text:'';
+    return `<div class="card"><h2><span class="ico">✍️</span> ملاحظاتي — إيه اللي خدته النهاردة؟</h2>
+      <textarea id="notesTa" placeholder="اكتب هنا اللي ربنا قاله ليك… (بتتحفظ على موبايلك بس)">${nval.replace(/</g,'&lt;')}</textarea>
+      <div class="muted" id="notesSaved" style="margin-top:4px"></div></div>`;
+  }
+  if(kind==='mem'){
+    return `<div class="card"><h2><span class="ico">🧠</span> تعال نحفظها مع بعض</h2>${memHTML()}</div>`;
+  }
+  // qa
+  if(ct&&ct.questions&&ct.questions.length){
+    let h=`<div class="card expl"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>`;
+    ct.questions.forEach((q,i)=>{
       h+=`<div class="qa" onclick="this.classList.toggle('open')"><div class="q"><span>${arNum(i+1)}. ${q.q}</span><span>👁️</span></div><div class="a">${q.a}</div></div>`;
     });
-    h+=`<div class="muted">دوس على السؤال عشان تشوف الإجابة</div></div>`;
+    return h+`<div class="muted">دوس على السؤال عشان تشوف الإجابة</div></div>`;
   }
-  // done
-  h+=doneToday
-    ?`<div class="card" style="text-align:center"><span class="done-flag">✓ خلوة النهاردة اتسجلت — ربنا يفرّح قلبك بيها</span></div>`
-    :`<button class="btn gold" style="font-size:20px" onclick="finishDay()">✓ خلصت خلوة النهاردة</button>`;
-  return h;
+  return `<div class="card"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>
+    <div class="note-soft">الأسئلة هتتضاف مع شرح الأصحاح قريب 🤍<br>اسأل نفسك: <b>إيه الآية اللي وقفتني؟ ليه؟ وهطبّق إيه النهاردة؟</b></div></div>`;
 }
 function finishDay(){
   DONE[todayISO()]={b:state.dayB,c:state.dayC};
@@ -480,10 +531,15 @@ function bibleHTML(){
   let h='';
   if(bibleView.mode==='books'){
     h+=`<div class="card"><input type="text" id="searchBox" placeholder="🔍 دوّر على كلمة أو آية في الكتاب كله…" onkeydown="if(event.key==='Enter')doSearch(this.value)"></div>`;
-    h+=`<div class="card"><h2><span class="ico">📚</span> أسفار الكتاب المقدس</h2><div class="books">`;
+    const bt=bibleView.t||'nt';
+    h+=`<div class="card"><h2><span class="ico">📚</span> أسفار الكتاب المقدس</h2>
+      <div class="tt-toggle">
+        <button class="${bt==='ot'?'on':''}" onclick="bibleView.t='ot';render()">العهد القديم (${arNum(39)} سفر)</button>
+        <button class="${bt==='nt'?'on':''}" onclick="bibleView.t='nt';render()">العهد الجديد (${arNum(27)} سفر)</button>
+      </div><div class="books">`;
     BIBLE.b.forEach((bk,i)=>{
-      const ot=i<39;
-      h+=`<button onclick="bibleView={mode:'chapters',b:${i}};render()">${bk.n}<span class="cnt">${arNum(bk.c.length)} أصحاح</span></button>`;
+      if((i<39)!==(bt==='ot'))return;
+      h+=`<button onclick="bibleView={mode:'chapters',b:${i},t:'${bt}'};render()">${bk.n}<span class="cnt">${arNum(bk.c.length)} أصحاح</span></button>`;
     });
     h+=`</div></div>`;
   }else if(bibleView.mode==='chapters'){
