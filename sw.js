@@ -1,5 +1,5 @@
-const CACHE='khalwa-v34';
-const CORE=['./','index.html','manifest.json','23-icon-192.png','8-icon-512.png','content-index.json','content-19b.json','content-19c.json','content-23b.json','topics.json','harmony.json','journeys.json','3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
+const CACHE='khalwa-v35';
+const CORE=['./','index.html','manifest.json','23-icon-192.png','8-icon-512.png','content-index.json','content-19b.json','content-19c.json','content-23b.json','content-24b.json','topics.json','harmony.json','journeys.json','3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
