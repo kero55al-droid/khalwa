@@ -39,7 +39,7 @@ button.chip{cursor:pointer}
 .btn.soft{background:#e8ecdc;color:#3d5544}
 .verse{padding:2px 6px;border-radius:8px;cursor:pointer;transition:background .2s;user-select:text;-webkit-user-select:text}
 .verse .vn{color:#4d6f5d;font-size:13px;font-weight:700;margin-left:4px;vertical-align:super}
-.scripture{font-size:calc(21px * var(--fs,1));line-height:2.15;text-align:justify}
+.scripture{font-size:calc(21px * var(--fs,1));line-height:2.15;text-align:justify;overflow-wrap:anywhere}
 .scripture p{margin:0 0 6px}
 .muted{color:#7d8672;font-size:15px}
 .note-soft{background:#f0efe2;border:1px dashed #cfd6b8;border-radius:16px;padding:12px 14px;font-size:16px;color:#4c5c43}
@@ -92,7 +92,7 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
 .plangrid button.pdone{background:#4d6f5d;color:#f4f1e4;border-color:#4d6f5d}
 .plangrid button.ptoday{box-shadow:0 0 0 2px #1e3d2f}
 .chip.pcur{background:#1e3d2f;color:#f2efe2;border-color:#1e3d2f}
-.expl{font-size:calc(18px * var(--fs,1))}
+.expl{font-size:calc(18px * var(--fs,1));overflow-wrap:anywhere}
 .expl p,.expl li{font-size:inherit}
 .fsctl{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:12px;z-index:60;display:flex;gap:6px;background:#fffefb;border:1px solid #d8ddc4;border-radius:999px;padding:5px;box-shadow:0 2px 10px rgba(70,90,70,.18)}
 .fsctl button{width:36px;height:36px;border-radius:50%;border:none;background:#1e3d2f;color:#f2efe2;font-size:16px;font-weight:700;line-height:1}
@@ -185,7 +185,7 @@ let MEMREF=LS.get('memref',{});  // {"b:c": verseNum}
 let SETTINGS=LS.get('settings',{remind:false,time:'20:00',plan:null,fs:1});
 function applyFont(){document.documentElement.style.setProperty('--fs',SETTINGS.fs||1);}
 function fontStep(d){
-  let f=(SETTINGS.fs||1)+d*0.1;f=Math.max(0.8,Math.min(1.5,Math.round(f*10)/10));
+  let f=(SETTINGS.fs||1)+d*0.1;f=Math.max(0.7,Math.min(3,Math.round(f*10)/10));
   SETTINGS.fs=f;LS.set('settings',SETTINGS);applyFont();
   toast(f===1?'حجم الخط الطبيعي':(d>0?'كبّرنا الخط ':'صغّرنا الخط ')+Math.round(f*100)+'٪');
 }
@@ -953,7 +953,7 @@ async function exploreHTML(){
   }
   return h+'</div>';
 }
-async function loadChars(){const a=await loadEX('characters');const b2=await loadEX('characters2');return (a||[]).concat(b2||[]);}
+async function loadChars(){let r=[];for(const f of ['characters','characters2','characters3','characters4','characters5','characters6']){const x=await loadEX(f);if(x)r=r.concat(x);}return r;}
 function charsListHTML(C,q){
   let h='';let n=0;let g=null;
   C.forEach((p,i)=>{
