@@ -1,4 +1,4 @@
-const CACHE='khalwa-v8';
+const CACHE='khalwa-v9';
 const CORE=['./','index.html','manifest.json','23-icon-192.png','8-icon-512.png','content-index.json','3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
