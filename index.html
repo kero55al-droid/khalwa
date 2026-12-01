@@ -325,7 +325,7 @@ function startPlan(){SETTINGS.plan={start:todayISO()};LS.set('settings',SETTINGS
 function openPlanDay(i){const p=planPortion(i);state.planPortion=p;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
 function openPlanChapter(b,c){state.dayB=b;state.dayC=c;openDay();}
 
-function showTab(t){state.tab=t;
+function showTab(t){if(t==='khalwa'&&(state.view==='plan'||state.view==='remind'))state.view='home';state.tab=t;
   document.getElementById('tabKhalwa').classList.toggle('on',t==='khalwa');
   document.getElementById('tabBible').classList.toggle('on',t==='bible');
   document.getElementById('tabJournal').classList.toggle('on',t==='journal');
@@ -355,6 +355,7 @@ function homeHTML(){
       h+=`<div class="remind-bar">🤍 لسه ماخدتش خلوتك… ربنا فرحان بيك وبيتكلم معاك من كلمته.</div>`;
     }
   }
+  h+=`<div style="display:flex;gap:14px;justify-content:flex-end;font-size:14px;margin-top:6px"><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='plan';render()">🗓️ خطة السنة</button><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='remind';render()">⏰ تذكير</button></div>`;
   const chapters=new Set(Object.values(DONE).map(d=>d.b+':'+d.c)).size;
   const planOn=!!SETTINGS.plan;
   const pct=planOn?Math.round(planCompleteDays()/PLAN_DAYS*100):0;
@@ -368,7 +369,6 @@ function homeHTML(){
     <div class="stat"><div class="n">${arNum(total)}</div><div class="l">خلوات مكتملة</div></div>
     <div class="stat"><div class="n">${planOn?arNum(pct)+'٪':arNum(chapters)}</div><div class="l">${planOn?'إنجاز خطة السنة':'فصول قريتها'}</div></div>
   </div>`;
-  h+=calHTML();
   h+=`<div class="card"><h2><span class="ico">📖</span> قراءة النهاردة</h2>
     <div class="muted">${fmt}</div>
     <div class="tt-toggle">
@@ -385,6 +385,14 @@ function homeHTML(){
     <button class="btn gold" onclick="state.planPortion=null;openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
     ${doneToday?`<div class="muted" style="margin-top:6px">✓ خلوة النهاردة اتسجلت (${refStr(doneToday.b,doneToday.c)})</div>`:''}
   </div>`;
+  return h;
+}
+
+const SUBBACK='<button class="back" onclick="state.view=\'home\';render()">← رجوع لخلوة النهاردة</button>';
+function planPageHTML(){
+  const planOn=!!SETTINGS.plan;
+  const pct=planOn?Math.round(planCompleteDays()/PLAN_DAYS*100):0;
+  let h=SUBBACK;
   // yearly reading plan (optional)
   h+=`<div class="card"><h2><span class="ico">🗓️</span> خطة السنة — الكتاب كله في سنة</h2>`;
   if(!planOn){
@@ -402,6 +410,11 @@ function homeHTML(){
     <button class="back" style="margin-top:8px" onclick="if(confirm('متأكد إنك عايز توقف خطة السنة؟ اللي قريته هيفضل متسجل.')){SETTINGS.plan=null;LS.set('settings',SETTINGS);render()}">أوقف الخطة</button>`;
   }
   h+=`</div>`;
+  h+=calHTML();
+  return h;
+}
+function remindPageHTML(){
+  let h=SUBBACK;
   // reminder settings
   h+=`<div class="card"><h2><span class="ico">⏰</span> فكّرني</h2>
     <label class="switch"><input type="checkbox" id="remChk"${SETTINGS.remind?' checked':''} onchange="SETTINGS.remind=this.checked;LS.set('settings',SETTINGS)"> ذكّرني بالخلوة جوّه التطبيق</label>
@@ -783,7 +796,7 @@ function downloadICS(){
 async function render(){
   const v=document.getElementById('view');
   if(state.tab==='khalwa'){
-    v.innerHTML=(state.view==='day')?dayHTML():homeHTML();
+    v.innerHTML=(state.view==='day')?dayHTML():state.view==='plan'?planPageHTML():state.view==='remind'?remindPageHTML():homeHTML();
     const ta=document.getElementById('notesTa');
     if(ta){
       ta.addEventListener('input',()=>{
