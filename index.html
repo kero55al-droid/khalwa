@@ -136,6 +136,17 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
 .jstop{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #e3ece7;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .jnum{min-width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
 .jstop p{margin:0 0 4px;font-size:14.5px;line-height:1.7;color:#4a5d53}
+.exp-card{background:#f6faf8;border:1.5px solid #dcebe2;border-radius:14px;padding:12px 14px;margin:10px 0}
+.exp-card .idcard{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14.5px;margin:8px 0;line-height:1.7}
+.exp-card .idcard b{color:#2e7d5b;white-space:nowrap}
+.exp-card p{margin:6px 0;font-size:15.5px;line-height:1.9;color:#3c4f45}
+.exp-card ul{margin:6px 18px 6px 0;padding:0;font-size:15px;line-height:1.85;color:#3c4f45}
+.exp-card h4{margin:10px 0 4px;color:#2e7d5b;font-size:15.5px}
+.exp-link{display:inline-block;margin-top:6px;font-size:13.5px;color:#2e7d5b;background:#eef5f0;border-radius:10px;padding:4px 8px}
+.exp-sect{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.exp-sect .btn{flex:1;min-width:90px;padding:8px 6px;font-size:14px}
+.exp-pair{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}
+@media(min-width:640px){.exp-pair{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -810,15 +821,18 @@ window.addEventListener('scroll',()=>{
 /* ================= Explore: topics / harmony / timeline / journeys ================= */
 let EX={};
 async function loadEX(f){if(EX[f])return EX[f];try{const r=await fetch(f+'.json');EX[f]=r.ok?await r.json():null;}catch(e){EX[f]=null;}return EX[f];}
-let exView={mode:'home',topic:null,event:null,journey:-1,q:''};
+let exView={mode:'home',topic:null,event:null,journey:-1,q:'',char:null,csec:'prophecies'};
 function exGo(m,arg){
   exView.mode=m;exView.q='';
   if(m==='topic')exView.topic=arg;
   if(m==='event')exView.event=arg;
   if(m==='journeys')exView.journey=-1;
+  if(m==='char')exView.char=arg;
+  if(m==='christ'&&!exView.csec)exView.csec='prophecies';
   render();
 }
 function exJourney(i){exView.journey=i;render();}
+function exChrist(k){exView.csec=k;exView.q='';render();}
 const GKEYS=[['mt','متى'],['mk','مرقس'],['lk','لوقا'],['jn','يوحنا']];
 const GBOOK={mt:39,mk:40,lk:41,jn:42};
 function refBtn(r){return `<button class="btn soft" style="font-size:13.5px;padding:6px 10px" onclick="showXR(${r.b},${r.c},${r.v1},${r.v2},'${r.label.replace(/'/g,'')}')">${r.label}</button>`;}
@@ -831,6 +845,8 @@ async function exploreHTML(){
       <button class="btn" onclick="exGo('harmony')">📖 مقارنة الأناجيل<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">نفس الحدث في متى ومرقس ولوقا ويوحنا</small></button>
       <button class="btn" onclick="exGo('timeline')">⏳ خط زمني لحياة المسيح<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">من الميلاد للقيامة بالترتيب</small></button>
       <button class="btn" onclick="exGo('journeys')">🗺️ رحلات بولس الرسول<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">خريطة الرحلات الأربع ومحطاتها</small></button>
+      <button class="btn" onclick="exGo('chars')">👤 شخصيات الكتاب المقدس<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">من آدم لبولس: بطاقة شخصية وقصة ودروس</small></button>
+      <button class="btn" onclick="exGo('christ')">✨ المسيح: النبوات، الأمثال، والمعجزات<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">نبوة وإتمامها، أمثاله ومعجزاته</small></button>
     </div></div>`;
   }else if(exView.mode==='topics'){
     const T=await loadEX('topics');
@@ -848,6 +864,36 @@ async function exploreHTML(){
       h+=`<button class="exp-item" onclick="showXR(${r.b},${r.c},${r.v1},${r.v2},'${r.label.replace(/'/g,'')}')">${r.label}<small>${BIBLE.b[r.b].c[r.c][r.v1-1]}</small></button>`;
     });
     h+=`</div>`;
+  }else if(exView.mode==='chars'){
+    const C=await loadEX('characters');
+    if(!C)return h+`<div class="card">لسه بيحمّل… افتح التطبيق أونلاين مرة واحدة على الأقل.</div>`;
+    const q=exView.q.trim();
+    h+=`<div class="card"><h3>👤 شخصيات الكتاب المقدس</h3>
+      <input id="exCQ" class="exp-search" placeholder="دوّر على شخصية… زي: موسى، راعوث، بولس" value="${q.replace(/"/g,'')}">
+      <div id="exChars">`+charsListHTML(C,q)+`</div></div>`;
+  }else if(exView.mode==='char'){
+    const C=await loadEX('characters');
+    const p=C&&C[exView.char];
+    if(!p)return h+`<div class="card">الشخصية مش موجودة.</div>`;
+    h+=`<div class="card"><h3>${p.n}${p.al?' — '+p.al:''}</h3><p style="color:#6b8f7d;font-size:14px;margin:2px 0 8px">${p.g}</p><p>${p.who}</p>`;
+    if(p.card&&p.card.length)h+=`<div class="exp-card"><h4>🪪 بطاقة شخصية</h4><div class="idcard">`+p.card.map(r=>`<b>${r[0]}</b><span>${r[1]}</span>`).join('')+`</div></div>`;
+    if(p.story)h+=`<div class="exp-card"><h4>📖 القصة</h4><p>${p.story}</p></div>`;
+    if(p.lessons&&p.lessons.length)h+=`<div class="exp-card"><h4>💡 الدروس المستفادة</h4><ul>`+p.lessons.map(x=>`<li>${x}</li>`).join('')+`</ul></div>`;
+    if(p.know&&p.know.length)h+=`<div class="exp-card"><h4>⭐ أهم حاجات لازم تعرفها</h4><ul>`+p.know.map(x=>`<li>${x}</li>`).join('')+`</ul></div>`;
+    if(p.refs&&p.refs.length)h+=`<div class="exp-card"><h4>🔗 مواضع تقرأها</h4><div class="jbtns">`+p.refs.map(r=>refBtn(r)).join('')+`</div></div>`;
+    h+=`</div>`;
+  }else if(exView.mode==='christ'){
+    const K=await loadEX('christ');
+    if(!K)return h+`<div class="card">لسه بيحمّل… افتح التطبيق أونلاين مرة واحدة على الأقل.</div>`;
+    const sec=exView.csec||'prophecies';
+    const q=exView.q.trim();
+    h+=`<div class="card"><h3>✨ المسيح: النبوات، الأمثال، والمعجزات</h3><div class="exp-sect">`;
+    [['prophecies','📜 النبوات'],['parables','🌱 الأمثال'],['miracles','⚡ المعجزات']].forEach(([k,l])=>{
+      h+=`<button class="btn ${sec===k?'':'soft'}" onclick="exChrist('${k}')">${l}</button>`;
+    });
+    h+=`</div>`;
+    if(sec!=='prophecies')h+=`<input id="exKQ" class="exp-search" placeholder="دوّر… زي: السامري، الشفاء، الإيمان" value="${q.replace(/"/g,'')}">`;
+    h+=`<div id="exChrist">`+christListHTML(K,sec,q)+`</div></div>`;
   }else if(exView.mode==='harmony'){
     const H=await loadEX('harmony');
     if(!H)return h+`<div class="card">لسه بيحمّل…</div>`;
@@ -907,6 +953,45 @@ async function exploreHTML(){
   }
   return h+'</div>';
 }
+function charsListHTML(C,q){
+  let h='';let n=0;let g=null;
+  C.forEach((p,i)=>{
+    const hay=[p.n,p.al,p.g,p.who,p.story,(p.card||[]).map(r=>r[1]).join(' ')].join(' ');
+    if(q&&!hay.includes(q))return;
+    if(p.g!==g){g=p.g;h+=`<div class="exp-period">${g}</div>`;}
+    n++;
+    const role=(p.card&&p.card[1])?p.card[1][1]:'';
+    h+=`<button class="exp-item" onclick="exGo('char',${i})">${p.n}<small>${p.al?p.al+' — ':''}${role}</small></button>`;
+  });
+  if(!n)h=`<p style="color:#6b8f7d;font-size:14px">مفيش نتايج لـ «${q.replace(/</g,'')}». جرّب اسم تاني.</p>`;
+  return h;
+}
+function christListHTML(K,sec,q){
+  let h='';let n=0;
+  if(sec==='prophecies'){
+    (K.prophecies||[]).forEach(p=>{
+      const hay=[p.title,p.idea].join(' ');
+      if(q&&!hay.includes(q))return;
+      n++;
+      h+=`<div class="exp-card"><h4>${p.title}</h4><div class="exp-pair">
+        <div class="gcol"><h4>العهد القديم</h4>${refBtn(p.ot)}</div>
+        <div class="gcol"><h4>الإتمام في العهد الجديد</h4>${refBtn(p.nt)}</div></div>
+        <p>${p.idea||''}</p></div>`;
+    });
+  }else{
+    const arr=(sec==='parables')?(K.parables||[]):(K.miracles||[]);
+    arr.forEach(p=>{
+      const hay=[p.title,p.idea,p.prophecy||''].join(' ');
+      if(q&&!hay.includes(q))return;
+      n++;
+      h+=`<div class="exp-card"><h4>${p.title}</h4><p>${p.idea||''}</p>${refBtn(p.ref)}`;
+      if(p.prophecy)h+=`<div><span class="exp-link">🔗 نبوة مرتبطة: ${p.prophecy}</span></div>`;
+      h+=`</div>`;
+    });
+  }
+  if(!n)h=`<p style="color:#6b8f7d;font-size:14px">مفيش نتايج. جرّب كلمة تانية.</p>`;
+  return h;
+}
 function topicsListHTML(T,q){
   let h='';let n=0;
   T.forEach((t,i)=>{
@@ -924,6 +1009,20 @@ function bindExplore(){
     const T=await loadEX('topics');
     const box=document.getElementById('exTopics');
     if(box&&T)box.innerHTML=topicsListHTML(T,q.value.trim());
+  });
+  const cq=document.getElementById('exCQ');
+  if(cq)cq.addEventListener('input',async()=>{
+    exView.q=cq.value;
+    const C=await loadEX('characters');
+    const box=document.getElementById('exChars');
+    if(box&&C)box.innerHTML=charsListHTML(C,cq.value.trim());
+  });
+  const kq=document.getElementById('exKQ');
+  if(kq)kq.addEventListener('input',async()=>{
+    exView.q=kq.value;
+    const K=await loadEX('christ');
+    const box=document.getElementById('exChrist');
+    if(box&&K)box.innerHTML=christListHTML(K,exView.csec||'prophecies',kq.value.trim());
   });
 }
 
