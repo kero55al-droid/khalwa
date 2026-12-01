@@ -117,6 +117,25 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
 .calday.kdone{background:#dce8d2;color:#1e3d2f;font-weight:700}
 .calday.ktoday{box-shadow:0 0 0 2px #1e3d2f inset}
 .vcard-preview{width:100%;border-radius:18px;border:1px solid #e6ddc8}
+
+.exp-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+.exp-grid .btn{text-align:right;font-size:17px;padding:14px 16px}
+.exp-back{margin-bottom:10px}
+.exp-item{display:block;width:100%;text-align:right;background:#fff;border:1.5px solid #e3ece7;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:16px;color:#1e3d2f;cursor:pointer}
+.exp-item small{display:block;color:#6b8f7d;font-size:13px;margin-top:3px}
+.exp-period{color:#2e7d5b;font-weight:700;margin:14px 0 6px;font-size:15px}
+.exp-search{width:100%;box-sizing:border-box;font-size:16px;padding:11px 14px;border:1.5px solid #cfe0d6;border-radius:12px;margin-bottom:10px;font-family:inherit}
+.gcols{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:640px){.gcols{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+.gcol{background:#f6faf8;border:1.5px solid #dcebe2;border-radius:14px;padding:12px}
+.gcol h4{margin:0 0 8px;color:#2e7d5b;font-size:15px}
+.gcol .verse{display:block;font-size:15.5px;line-height:1.9;margin-bottom:6px}
+.jmap{width:100%;height:auto;border-radius:14px;background:#eaf3fb;border:1.5px solid #d6e6f2}
+.jbtns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jbtns .btn{flex:1;min-width:90px;padding:8px 6px;font-size:14px}
+.jstop{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #e3ece7;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.jnum{min-width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.jstop p{margin:0 0 4px;font-size:14.5px;line-height:1.7;color:#4a5d53}
 </style>
 </head>
 <body>
@@ -128,6 +147,7 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
       <button id="tabKhalwa" class="on" onclick="showTab('khalwa')">خلوة النهاردة</button>
       <button id="tabBible" onclick="showTab('bible')">الكتاب المقدس</button>
       <button id="tabJournal" onclick="showTab('journal')">📒 دفتري</button>
+      <button id="tabExplore" onclick="showTab('explore')">🧭 استكشف</button>
     </div>
   </div>
   <div id="view"></div>
@@ -294,6 +314,7 @@ function showTab(t){state.tab=t;
   document.getElementById('tabKhalwa').classList.toggle('on',t==='khalwa');
   document.getElementById('tabBible').classList.toggle('on',t==='bible');
   document.getElementById('tabJournal').classList.toggle('on',t==='journal');
+  document.getElementById('tabExplore').classList.toggle('on',t==='explore');
   render();
 }
 function gotoChapter(b,c,v){
@@ -759,6 +780,9 @@ async function render(){
   }else if(state.tab==='journal'){
     v.innerHTML=journalHTML();
     bindJournal();
+  }else if(state.tab==='explore'){
+    v.innerHTML=await exploreHTML();
+    bindExplore();
   }else{
     v.innerHTML=bibleHTML();
   }
@@ -777,6 +801,127 @@ window.addEventListener('scroll',()=>{
   else if(y<lastY-5||y<=150)document.body.classList.remove('hdr-hide');
   lastY=y;
 },{passive:true});
+
+
+/* ================= Explore: topics / harmony / timeline / journeys ================= */
+let EX={};
+async function loadEX(f){if(EX[f])return EX[f];try{const r=await fetch(f+'.json');EX[f]=r.ok?await r.json():null;}catch(e){EX[f]=null;}return EX[f];}
+let exView={mode:'home',topic:null,event:null,journey:-1,q:''};
+function exGo(m,arg){
+  exView.mode=m;exView.q='';
+  if(m==='topic')exView.topic=arg;
+  if(m==='event')exView.event=arg;
+  if(m==='journeys')exView.journey=-1;
+  render();
+}
+function exJourney(i){exView.journey=i;render();}
+const GKEYS=[['mt','متى'],['mk','مرقس'],['lk','لوقا'],['jn','يوحنا']];
+const GBOOK={mt:39,mk:40,lk:41,jn:42};
+function refBtn(r){return `<button class="btn soft" style="font-size:13.5px;padding:6px 10px" onclick="showXR(${r.b},${r.c},${r.v1},${r.v2},'${r.label.replace(/'/g,'')}')">${r.label}</button>`;}
+async function exploreHTML(){
+  let h='<div class="exp">';
+  if(exView.mode!=='home')h+=`<button class="btn soft exp-back" onclick="exGo('home')">→ رجوع</button>`;
+  if(exView.mode==='home'){
+    h+=`<div class="card"><h3>🧭 استكشف الكتاب</h3><div class="exp-grid">
+      <button class="btn" onclick="exGo('topics')">🔍 بحث بالموضوع<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">صلاة، غفران، سلام… وآياتها</small></button>
+      <button class="btn" onclick="exGo('harmony')">📖 مقارنة الأناجيل<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">نفس الحدث في متى ومرقس ولوقا ويوحنا</small></button>
+      <button class="btn" onclick="exGo('timeline')">⏳ خط زمني لحياة المسيح<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">من الميلاد للقيامة بالترتيب</small></button>
+      <button class="btn" onclick="exGo('journeys')">🗺️ رحلات بولس الرسول<small style="display:block;font-weight:400;font-size:12.5px;opacity:.85">خريطة الرحلات الأربع ومحطاتها</small></button>
+    </div></div>`;
+  }else if(exView.mode==='topics'){
+    const T=await loadEX('topics');
+    if(!T)return h+`<div class="card">لسه بيحمّل… افتح التطبيق أونلاين مرة واحدة على الأقل.</div>`;
+    const q=exView.q.trim();
+    h+=`<div class="card"><h3>🔍 بحث بالموضوع</h3>
+      <input id="exQ" class="exp-search" placeholder="اكتب موضوع… زي: صلاة، غفران، سلام" value="${q.replace(/"/g,'')}">
+      <div id="exTopics">`+topicsListHTML(T,q)+`</div></div>`;
+  }else if(exView.mode==='topic'){
+    const T=await loadEX('topics');
+    const t=T&&T[exView.topic];
+    if(!t)return h+`<div class="card">الموضوع مش موجود.</div>`;
+    h+=`<div class="card"><h3>${t.topic}</h3>`;
+    t.refs.forEach(r=>{
+      h+=`<button class="exp-item" onclick="showXR(${r.b},${r.c},${r.v1},${r.v2},'${r.label.replace(/'/g,'')}')">${r.label}<small>${BIBLE.b[r.b].c[r.c][r.v1-1]}</small></button>`;
+    });
+    h+=`</div>`;
+  }else if(exView.mode==='harmony'){
+    const H=await loadEX('harmony');
+    if(!H)return h+`<div class="card">لسه بيحمّل…</div>`;
+    h+=`<div class="card"><h3>📖 مقارنة الأناجيل</h3><p style="color:#6b8f7d;font-size:14px;margin:2px 0 8px">اختار الحدث وشوفه في الأناجيل جنب بعض:</p>`;
+    let per=null;
+    H.forEach((e,i)=>{if(e.period!==per){per=e.period;h+=`<div class="exp-period">${per}</div>`;}
+      const gs=GKEYS.filter(([k])=>e.refs[k]).map(g=>g[1]).join(' · ');
+      h+=`<button class="exp-item" onclick="exGo('event',${i})">${e.event}<small>${gs}</small></button>`;});
+    h+=`</div>`;
+  }else if(exView.mode==='timeline'){
+    const H=await loadEX('harmony');
+    if(!H)return h+`<div class="card">لسه بيحمّل…</div>`;
+    h+=`<div class="card"><h3>⏳ خط زمني لحياة المسيح</h3>`;
+    let per=null;
+    H.forEach((e,i)=>{if(e.period!==per){per=e.period;h+=`<div class="exp-period">✦ ${per}</div>`;}
+      h+=`<button class="exp-item" onclick="exGo('event',${i})">${e.event}</button>`;});
+    h+=`</div>`;
+  }else if(exView.mode==='event'){
+    const H=await loadEX('harmony');
+    const e=H&&H[exView.event];
+    if(!e)return h+`<div class="card">الحدث مش موجود.</div>`;
+    h+=`<div class="card"><h3>${e.event}</h3><div class="gcols">`;
+    GKEYS.forEach(([k,gname])=>{
+      const r=e.refs[k];if(!r)return;
+      const b=GBOOK[k],lbl=(BIBLE.b[b].n)+' '+arNum(r[0]+1)+':'+arNum(r[1])+(r[2]>r[1]?'-'+arNum(r[2]):'');
+      h+=`<div class="gcol"><h4>${lbl}</h4>`;
+      for(let v=r[1];v<=r[2];v++){
+        const t=BIBLE.b[b].c[r[0]][v-1];if(t==null)break;
+        h+=`<span class="verse"><span class="vn">${arNum(v)}</span>${t}</span>`;
+      }
+      h+=`</div>`;
+    });
+    h+=`</div></div>`;
+  }else if(exView.mode==='journeys'){
+    const J=await loadEX('journeys');
+    if(!J)return h+`<div class="card">لسه بيحمّل…</div>`;
+    h+=`<div class="card"><h3>🗺️ رحلات بولس الرسول</h3><div class="jbtns">
+      <button class="btn ${exView.journey===-1?'':'soft'}" onclick="exJourney(-1)">الكل</button>`;
+    J.journeys.forEach((j,i)=>{h+=`<button class="btn ${exView.journey===i?'':'soft'}" onclick="exJourney(${i})" style="${exView.journey===i?'background:'+j.color:''}">${j.title}</button>`;});
+    h+=`</div><svg class="jmap" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">`;
+    h+=`<rect width="600" height="400" fill="#eaf3fb"/><path d="M10,250 Q120,180 260,210 T590,190 L590,400 L10,400 Z" fill="#dff0e2" opacity="0.7"/>`;
+    J.journeys.forEach((j,i)=>{
+      if(exView.journey!==-1&&exView.journey!==i)return;
+      const pts=j.stops.map(s=>s.x+','+s.y).join(' ');
+      h+=`<polyline points="${pts}" fill="none" stroke="${j.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+    });
+    J.cities.forEach(ct=>{h+=`<circle cx="${ct.x}" cy="${ct.y}" r="3.2" fill="#5b7d6e"/><text x="${ct.x+5}" y="${ct.y+4}" font-size="10.5" fill="#33534a" style="font-family:inherit">${ct.name}</text>`;});
+    h+=`</svg>`;
+    J.journeys.forEach((j,i)=>{
+      if(exView.journey!==-1&&exView.journey!==i)return;
+      h+=`<div class="exp-period" style="color:${j.color}">${j.title} — ${j.period}</div>`;
+      j.stops.forEach((s,n)=>{
+        h+=`<div class="jstop"><span class="jnum" style="background:${j.color}">${arNum(n+1)}</span><div style="flex:1"><b style="color:#1e3d2f">${s.place}</b> ${refBtn(s.ref)}<p>${s.note}</p></div></div>`;
+      });
+    });
+    h+=`</div>`;
+  }
+  return h+'</div>';
+}
+function topicsListHTML(T,q){
+  let h='';let n=0;
+  T.forEach((t,i)=>{
+    if(q&&!(t.topic.includes(q)||t.refs.some(r=>BIBLE.b[r.b].c[r.c].slice(r.v1-1,r.v2).join(' ').includes(q))))return;
+    n++;
+    h+=`<button class="exp-item" onclick="exGo('topic',${i})">${t.topic}<small>${t.refs.length} مواضع — ${t.refs.slice(0,3).map(r=>r.label).join('، ')}…</small></button>`;
+  });
+  if(!n)h=`<p style="color:#6b8f7d;font-size:14px">مفيش نتايج لـ «${q.replace(/</g,'')}». جرّب كلمة تانية.</p>`;
+  return h;
+}
+function bindExplore(){
+  const q=document.getElementById('exQ');
+  if(q)q.addEventListener('input',async()=>{
+    exView.q=q.value;
+    const T=await loadEX('topics');
+    const box=document.getElementById('exTopics');
+    if(box&&T)box.innerHTML=topicsListHTML(T,q.value.trim());
+  });
+}
 
 /* ================= Boot ================= */
 async function boot(){
