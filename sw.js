@@ -1,11 +1,11 @@
-const CACHE='khalwa-v12';
-const CORE=['./','index.html','manifest.json','23-icon-192.png','8-icon-512.png','content-index.json','3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
+const CACHE='khalwa-v13';
+const CORE=['./','index.html','manifest.json','23-icon-192.png','8-icon-512.png','content-index.json','topics.json','harmony.json','journeys.json','3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(CACHE);
     await c.addAll(CORE);
     try{
-      const r=await fetch('content-index.json');
+      const r=await fetch('content-index.json','topics.json','harmony.json','journeys.json');
       const idx=await r.json();
       await c.addAll(idx.books.map(b=>'content-'+b+'.json'));
     }catch(err){}
