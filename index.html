@@ -865,14 +865,14 @@ async function exploreHTML(){
     });
     h+=`</div>`;
   }else if(exView.mode==='chars'){
-    const C=await loadEX('characters');
+    const C=await loadChars();
     if(!C)return h+`<div class="card">لسه بيحمّل… افتح التطبيق أونلاين مرة واحدة على الأقل.</div>`;
     const q=exView.q.trim();
     h+=`<div class="card"><h3>👤 شخصيات الكتاب المقدس</h3>
       <input id="exCQ" class="exp-search" placeholder="دوّر على شخصية… زي: موسى، راعوث، بولس" value="${q.replace(/"/g,'')}">
       <div id="exChars">`+charsListHTML(C,q)+`</div></div>`;
   }else if(exView.mode==='char'){
-    const C=await loadEX('characters');
+    const C=await loadChars();
     const p=C&&C[exView.char];
     if(!p)return h+`<div class="card">الشخصية مش موجودة.</div>`;
     h+=`<div class="card"><h3>${p.n}${p.al?' — '+p.al:''}</h3><p style="color:#6b8f7d;font-size:14px;margin:2px 0 8px">${p.g}</p><p>${p.who}</p>`;
@@ -953,6 +953,7 @@ async function exploreHTML(){
   }
   return h+'</div>';
 }
+async function loadChars(){const a=await loadEX('characters');const b2=await loadEX('characters2');return (a||[]).concat(b2||[]);}
 function charsListHTML(C,q){
   let h='';let n=0;let g=null;
   C.forEach((p,i)=>{
@@ -1014,7 +1015,7 @@ function bindExplore(){
   const cq=document.getElementById('exCQ');
   if(cq)cq.addEventListener('input',async()=>{
     exView.q=cq.value;
-    const C=await loadEX('characters');
+    const C=await loadChars();
     const box=document.getElementById('exChars');
     if(box&&C)box.innerHTML=charsListHTML(C,cq.value.trim());
   });
