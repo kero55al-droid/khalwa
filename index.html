@@ -896,7 +896,7 @@ async function exploreHTML(){
       if(exView.journey!==-1&&exView.journey!==i)return;
       h+=`<div class="exp-period" style="color:${j.color}">${j.title} — ${j.period}</div>`;
       j.stops.forEach((s,n)=>{
-        h+=`<div class="jstop"><span class="jnum" style="background:${j.color}">${arNum(n+1)}</span><div style="flex:1"><b style="color:#1e3d2f">${s.place}</b> ${refBtn(s.ref)}<p>${s.note}</p></div></div>`;
+        h+=`<div class="jstop"><span class="jnum" style="background:${j.color}">${arNum(n+1)}</span><div style="flex:1"><b style="color:#1e3d2f">${s.place}</b> <button class="btn soft" style="font-size:13.5px;padding:6px 10px" onclick="showXR(${s.ref.b},${s.ref.c},${s.ref.v1},${s.ref.v2},'${s.label.replace(/'/g,'')}')">${s.label}</button><p>${s.note}</p></div></div>`;
       });
     });
     h+=`</div>`;
