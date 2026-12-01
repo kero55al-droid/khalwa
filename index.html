@@ -1067,6 +1067,33 @@ async function boot(){
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+/* swipe between main tabs (RTL: finger right = next tab) */
+(function(){
+  const ORDER=['khalwa','bible','journal','explore'];
+  let sx=0,sy=0,st=0,ok=false;
+  function blocked(el){
+    if(!el||!el.closest)return true;
+    if(el.closest('input,select,textarea,button,a,label,summary,[contenteditable],.tabs,.plangrid,.tt-toggle'))return true;
+    for(let n=el;n&&n!==document.body;n=n.parentElement){
+      if(n.scrollWidth>n.clientWidth+4){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true;}
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){ok=false;return;}
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();ok=!blocked(e.target);
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!ok)return;ok=false;
+    const sel=window.getSelection&&String(window.getSelection());if(sel)return;
+    const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Date.now()-st>700||Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2)return;
+    const i=ORDER.indexOf(state.tab);if(i<0)return;
+    const j=dx>0?i+1:i-1;
+    if(j<0||j>=ORDER.length)return;
+    showTab(ORDER[j]);window.scrollTo(0,0);
+  },{passive:true});
+})();
 boot();
 </script>
 </body>
