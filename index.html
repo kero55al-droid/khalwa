@@ -195,6 +195,7 @@ function khMirrorSoon(){clearTimeout(_khT);_khT=setTimeout(khMirrorNow,400);}
   addEventListener('pagehide',khMirrorNow);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')khMirrorNow();});
 })();
+const IS_STANDALONE=!!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const LS={
   get(k,d){try{const v=localStorage.getItem('kh.'+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){localStorage.setItem('kh.'+k,JSON.stringify(v));khMirrorSoon();}
@@ -406,6 +407,9 @@ function homeHTML(){
     <button class="btn gold" onclick="state.planPortion=null;openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
     ${doneToday?`<div class="muted" style="margin-top:6px">✓ خلوة النهاردة اتسجلت (${refStr(doneToday.b,doneToday.c)})</div>`:''}
   </div>`;
+  if(!IS_STANDALONE&&'ontouchstart' in window&&!LS.get('nostdnote',false)){
+    h+=`<div class="muted" style="margin:14px 2px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>تقدّمك بيتحفظ على الجهاز اللي بتفتح منه. افتح الخلوة دايمًا من أيقونتها على الشاشة الرئيسية عشان تلاقي أيامك وملاحظاتك.</span><button class="back" style="font-size:14px;white-space:nowrap" onclick="LS.set('nostdnote',true);render()">تمام</button></div>`;
+  }
   return h;
 }
 
