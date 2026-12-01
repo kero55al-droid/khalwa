@@ -103,6 +103,20 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
 .steps{flex-wrap:wrap}
 .steps button{flex:1 1 22%}
 .stagenav{margin:14px 0}
+.jitem{border:1px solid #e6ddc8;border-radius:16px;padding:12px 14px;margin:10px 0;background:#fff}
+.jitem .jmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.jitem .jref{color:#4d6f5d;font-weight:700;font-size:15px}
+.jitem textarea{min-height:70px;background:#fbfaf2}
+.jdel{background:none;border:none;color:#a4574d;font-size:15px;cursor:pointer;padding:2px 6px;font-weight:700}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:6px}
+.calhead button{background:#eef0e4;border:1px solid #d8ddc4;border-radius:12px;padding:4px 10px;font-size:15px;font-family:inherit;color:#3d5544;white-space:nowrap}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calgrid .dow{font-size:13px;color:#7d8672;padding:2px 0;font-weight:700}
+.calday{border-radius:12px;padding:6px 0;font-size:15px;color:#4a4636;min-height:34px}
+.calday.dim{opacity:.22}
+.calday.kdone{background:#dce8d2;color:#1e3d2f;font-weight:700}
+.calday.ktoday{box-shadow:0 0 0 2px #1e3d2f inset}
+.vcard-preview{width:100%;border-radius:18px;border:1px solid #e6ddc8}
 </style>
 </head>
 <body>
@@ -113,6 +127,7 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
     <div class="tabs">
       <button id="tabKhalwa" class="on" onclick="showTab('khalwa')">خلوة النهاردة</button>
       <button id="tabBible" onclick="showTab('bible')">الكتاب المقدس</button>
+      <button id="tabJournal" onclick="showTab('journal')">📒 دفتري</button>
     </div>
   </div>
   <div id="view"></div>
@@ -278,11 +293,13 @@ function openPlanChapter(b,c){state.dayB=b;state.dayC=c;openDay();}
 function showTab(t){state.tab=t;
   document.getElementById('tabKhalwa').classList.toggle('on',t==='khalwa');
   document.getElementById('tabBible').classList.toggle('on',t==='bible');
+  document.getElementById('tabJournal').classList.toggle('on',t==='journal');
   render();
 }
 function gotoChapter(b,c,v){
   state.tab='bible';
   document.getElementById('tabKhalwa').classList.remove('on');
+  document.getElementById('tabJournal').classList.remove('on');
   document.getElementById('tabBible').classList.add('on');
   bibleView={mode:'chapter',b,c,scrollV:v||1};
   render();
@@ -315,6 +332,7 @@ function homeHTML(){
     <div class="stat"><div class="n">${arNum(total)}</div><div class="l">خلوات مكتملة</div></div>
     <div class="stat"><div class="n">${planOn?arNum(pct)+'٪':arNum(chapters)}</div><div class="l">${planOn?'إنجاز خطة السنة':'فصول قريتها'}</div></div>
   </div>`;
+  h+=calHTML();
   h+=`<div class="card"><h2><span class="ico">📖</span> قراءة النهاردة</h2>
     <div class="muted">${fmt}</div>
     <div class="tt-toggle">
@@ -352,19 +370,9 @@ function homeHTML(){
   h+=`<div class="card"><h2><span class="ico">⏰</span> فكّرني</h2>
     <label class="switch"><input type="checkbox" id="remChk"${SETTINGS.remind?' checked':''} onchange="SETTINGS.remind=this.checked;LS.set('settings',SETTINGS)"> ذكّرني بالخلوة جوّه التطبيق</label>
     <div class="row" style="margin-top:8px;align-items:center"><input type="time" id="remTime" value="${SETTINGS.time}" onchange="SETTINGS.time=this.value;LS.set('settings',SETTINGS)"><span class="muted">لو فتحت التطبيق بعد الوقت ده ولسه ماخدتش خلوتك، هلاقي كلمة حنينة مستنياك.</span></div>
+    <button class="btn soft" style="margin-top:10px" onclick="downloadICS()">📅 ضيف تذكير يومي في تقويم الموبايل (مرة واحدة)</button>
+    <div class="muted" style="margin-top:6px">التقويم هيفكّرك كل يوم في الوقت ده حتى لو التطبيق مقفول — أنسب طريقة مضمونة على الآيفون من غير أي حسابات أو خدمات خارجية.</div>
   </div>`;
-  // notes archive
-  const days=Object.keys(NOTES).sort().reverse();
-  if(days.length){
-    h+=`<div class="card"><details><summary style="font-weight:700;color:#1e3d2f;cursor:pointer">📒 أرشيف ملاحظاتي (${arNum(days.length)})</summary>`;
-    days.slice(0,30).forEach(d=>{
-      const n=NOTES[d];
-      h+=`<div style="border-top:1px dashed #e0d3b2;margin-top:8px;padding-top:8px">
-        <div class="muted">${d} — ${BIBLE.b[n.b].n} ${arNum(n.c+1)}</div>
-        <div>${n.text.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div></div>`;
-    });
-    h+=`</details></div>`;
-  }
   return h;
 }
 
@@ -493,6 +501,7 @@ function stageHTML(st,b,c){
     let h=`<div class="card expl"><h2><span class="ico">⭐</span> آية النهاردة للحفظ</h2>
       <div class="memverse-box">${BIBLE.b[b].c[c][ct.memoryVerse.v-1]}<div style="font-size:15px;color:#4d6f5d;margin-top:4px">${refStr(b,c,ct.memoryVerse.v)}</div></div>`;
     if(ct.memoryVerse.why)h+=`<div class="muted" style="margin-top:6px">ليه الآية دي؟ ${ct.memoryVerse.why}</div>`;
+    h+=`<button class="btn soft" style="margin-top:10px" onclick="makeVerseCard(${b},${c},${ct.memoryVerse.v})">🖼️ اعملها كارت صورة (احفظها أو ابعتها)</button>`;
     return h+`</div>`;
   }
   if(kind==='notes'){
@@ -587,6 +596,153 @@ function doSearch(q){
   render();
 }
 
+/* ---------- Journal (دفتري) ---------- */
+let JOURNAL=LS.get('journal',[]); // [{id,d,text}]
+let journalState={q:''};
+function saveJournal(){LS.set('journal',JOURNAL);}
+function addJEntry(){JOURNAL.unshift({id:Date.now(),d:todayISO(),text:''});saveJournal();render();}
+function delJEntry(id){if(!confirm('تمسح الملاحظة دي؟'))return;JOURNAL=JOURNAL.filter(e=>e.id!==id);saveJournal();render();}
+function delNote(d){if(!confirm('تمسح ملاحظة اليوم ده؟'))return;delete NOTES[d];LS.set('notes',NOTES);render();}
+function delMemRef(k){if(!confirm('تشيل الآية دي من آيات الحفظ؟'))return;delete MEMREF[k];LS.set('memref',MEMREF);render();}
+function escT(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function journalHTML(){
+  const q=journalState.q.trim(),nq=norm(q);
+  const hit=t=>!q||norm(t).includes(nq);
+  let h=`<div class="card"><div class="row" style="align-items:center"><input type="text" id="jQ" placeholder="🔍 دوّر في دفترك (آية أو ملاحظة)…" value="${q.replace(/"/g,'&quot;')}" onkeydown="if(event.key==='Enter'){journalState.q=this.value;render()}"><button class="btn gold" style="width:auto;margin:0;padding:9px 16px" onclick="journalState.q=document.getElementById('jQ').value;render()">دوّر</button></div>
+  ${q?`<div class="muted" style="margin-top:6px">نتايج البحث عن «${escT(q)}» — <button class="back" onclick="journalState.q='';render()">امسح البحث</button></div>`:''}</div>`;
+  // memory verses
+  const memKeys=Object.keys(MEMREF).filter(k=>{const[b,c]=k.split(':').map(Number);const v=MEMREF[k];return v>=1&&v<=BIBLE.b[b].c[c].length&&hit(BIBLE.b[b].c[c][v-1]+' '+BIBLE.b[b].n);});
+  h+=`<div class="card"><h2><span class="ico">⭐</span> آياتي للحفظ (${arNum(memKeys.length)})</h2>`;
+  if(!memKeys.length)h+=`<div class="muted">${q?'مفيش نتيجة مطابقة.':'لسه مفيش آيات متحفوظة — بتتسجل من خطوة «الآية» و«الحفظ» في الخلوة.'}</div>`;
+  memKeys.sort().reverse().forEach(k=>{
+    const[b,c]=k.split(':').map(Number);const v=MEMREF[k];
+    h+=`<div class="jitem"><div class="jmeta"><span class="jref">${refStr(b,c,v)}</span><span><button class="back" onclick="gotoChapter(${b},${c},${v})">افتح</button><button class="jdel" onclick="delMemRef('${k}')">🗑️</button></span></div><div>${BIBLE.b[b].c[c][v-1]}</div></div>`;
+  });
+  h+=`</div>`;
+  // khalwa notes
+  const ndays=Object.keys(NOTES).filter(d=>{const n=NOTES[d];return n&&n.text&&hit(n.text+' '+(BIBLE.b[n.b]?BIBLE.b[n.b].n:''));}).sort().reverse();
+  h+=`<div class="card"><h2><span class="ico">✍️</span> ملاحظات خلواتي (${arNum(ndays.length)})</h2>`;
+  if(!ndays.length)h+=`<div class="muted">${q?'مفيش نتيجة مطابقة.':'ملاحظات أيام الخلوة بتتجمع هنا لوحدها.'}</div>`;
+  ndays.forEach(d=>{
+    const n=NOTES[d];
+    h+=`<div class="jitem"><div class="jmeta"><span class="jref">${d} — ${BIBLE.b[n.b].n} ${arNum(n.c+1)}</span><button class="jdel" onclick="delNote('${d}')">🗑️ امسح</button></div><textarea data-jk="n:${d}">${escT(n.text)}</textarea></div>`;
+  });
+  h+=`</div>`;
+  // free journal
+  const jf=JOURNAL.filter(e=>hit(e.text));
+  h+=`<div class="card"><h2><span class="ico">📒</span> دفتر حر (${arNum(jf.length)})</h2>
+  <div class="muted">أفكار، صلوات، رد فعل قلبك على كلام ربنا… أي حاجة تحب تكتبها.</div>
+  <button class="btn soft" onclick="addJEntry()">+ ملاحظة جديدة</button>`;
+  jf.forEach(e=>{
+    h+=`<div class="jitem"><div class="jmeta"><span class="jref">${e.d}</span><button class="jdel" onclick="delJEntry(${e.id})">🗑️ امسح</button></div><textarea data-jk="j:${e.id}" placeholder="اكتب هنا…">${escT(e.text)}</textarea></div>`;
+  });
+  h+=`<div class="muted" id="jSaved" style="margin-top:6px"></div></div>`;
+  return h;
+}
+function bindJournal(){
+  document.querySelectorAll('#view textarea[data-jk]').forEach(ta=>{
+    ta.addEventListener('input',()=>{
+      const jk=ta.dataset.jk;
+      if(jk.startsWith('n:')){const d=jk.slice(2);if(NOTES[d]){NOTES[d].text=ta.value;LS.set('notes',NOTES);}}
+      else{const id=+jk.slice(2);const e=JOURNAL.find(x=>x.id===id);if(e){e.text=ta.value;saveJournal();}}
+      const sEl=document.getElementById('jSaved');
+      if(sEl){sEl.textContent='✓ اتحفظت';clearTimeout(sEl._t);sEl._t=setTimeout(()=>sEl.textContent='',1200);}
+    });
+  });
+}
+
+/* ---------- Progress calendar ---------- */
+let calState={y:new Date().getFullYear(),m:new Date().getMonth()};
+function calShift(d){calState.m+=d;if(calState.m<0){calState.m=11;calState.y--;}if(calState.m>11){calState.m=0;calState.y++;}render();}
+function calHTML(){
+  const{y,m}=calState;
+  const first=new Date(y,m,1);
+  const startIdx=(first.getDay()+1)%7; // Saturday-first
+  const dim=new Date(y,m+1,0).getDate();
+  const monthName=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(first);
+  const dows=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'];
+  let h=`<div class="card"><h2><span class="ico">🗓️</span> تقويم خلواتي</h2>
+  <div class="calhead"><button onclick="calShift(-1)">‹ اللي فات</button><b style="color:#1e3d2f">${monthName}</b><button onclick="calShift(1)">الجاي ›</button></div>
+  <div class="calgrid">`;
+  dows.forEach(d=>h+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<startIdx;i++)h+='<div></div>';
+  const tIso=todayISO();
+  let monthCount=0;
+  for(let d=1;d<=dim;d++){
+    const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    if(DONE[iso])monthCount++;
+    const cls='calday'+(DONE[iso]?' kdone':'')+(iso===tIso?' ktoday':'')+(iso>tIso?' dim':'');
+    h+=`<div class="${cls}">${arNum(d)}</div>`;
+  }
+  h+=`</div><div class="muted" style="margin-top:8px;text-align:center">${monthCount?`الشهر ده: ${arNum(monthCount)} ${monthCount===1?'يوم':'أيام'} مع ربنا 🤍 `:'أي وقت تبدأ فيه هو وقت صح 🤍 '}<br>مفيش هنا عدّاد يزعّل — كل يوم معاه محفوظ، والبداية من جديد دايمًا مفتوحة.</div></div>`;
+  return h;
+}
+
+/* ---------- Verse card image ---------- */
+function wrapText(x,t,maxW){
+  const words=t.split(/\s+/);const lines=[];let cur='';
+  words.forEach(w=>{const test=cur?cur+' '+w:w;if(x.measureText(test).width>maxW&&cur){lines.push(cur);cur=w;}else cur=test;});
+  if(cur)lines.push(cur);return lines;
+}
+function roundRect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
+async function makeVerseCard(b,c,v){
+  try{await document.fonts.ready;}catch(e){}
+  const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1e3d2f');g.addColorStop(1,'#3d5f4b');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#f6f2e3';roundRect(x,54,54,W-108,H-108,40);x.fill();
+  x.direction='rtl';x.textAlign='center';
+  x.fillStyle='#4d6f5d';x.font='90px Amiri, serif';x.fillText('🕊️',W/2,210);
+  const text=BIBLE.b[b].c[c][v-1];
+  let size=64;x.font='700 '+size+'px Amiri, serif';x.fillStyle='#1e3d2f';
+  let lines=wrapText(x,text,W-260);
+  while(lines.length*size*1.75>H-580&&size>32){size-=4;x.font='700 '+size+'px Amiri, serif';lines=wrapText(x,text,W-260);}
+  const lh=size*1.75,blockH=lines.length*lh;
+  let y=270+(H-580-blockH)/2+size;
+  lines.forEach(l=>{x.fillText(l,W/2,y);y+=lh;});
+  x.font='700 46px Amiri, serif';x.fillStyle='#4d6f5d';
+  x.fillText(refStr(b,c,v),W/2,y+46);
+  x.font='36px Amiri, serif';x.fillStyle='rgba(246,242,227,.92)';
+  x.fillText('الخلوة 🕊️',W/2,H-28);
+  cv.toBlob(blob=>{
+    if(!blob){toast('حصلت مشكلة في تجهيز الصورة');return;}
+    const url=URL.createObjectURL(blob);
+    window._vcard={blob,url};
+    const h=`<div class="scrim" onclick="closeSheet()"></div><div class="sheet">
+      <h3 style="color:#1e3d2f">كارت الآية</h3>
+      <img class="vcard-preview" src="${url}" alt="كارت الآية">
+      <div class="row" style="margin-top:10px">
+        <button class="btn gold" style="margin-top:0" onclick="shareVCard()">📤 مشاركة</button>
+        <button class="btn soft" style="margin-top:0" onclick="saveVCard()">⬇️ حفظ الصورة</button>
+      </div>
+      <button class="btn" onclick="closeSheet()">قفل</button></div>`;
+    document.body.insertAdjacentHTML('beforeend',h);
+  },'image/png');
+}
+function shareVCard(){
+  const o=window._vcard;if(!o)return;
+  const f=new File([o.blob],'khalwa-verse.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});}
+  else toast('المشاركة المباشرة مش متاحة هنا — احفظ الصورة وابعتها 🤍');
+}
+function saveVCard(){
+  const o=window._vcard;if(!o)return;
+  const a=document.createElement('a');a.href=o.url;a.download='khalwa-verse.png';document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- Calendar reminder (ICS) ---------- */
+function downloadICS(){
+  const parts=(SETTINGS.time||'20:00').split(':');const hh=parts[0],mm=parts[1]||'00';
+  const d=new Date();const pad=n=>String(n).padStart(2,'0');
+  const dt=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(hh)+pad(mm)+'00';
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Khalwa//Daily//AR','BEGIN:VEVENT','UID:khalwa-daily-'+dt+'@khalwa','DTSTAMP:'+stamp,'DTSTART:'+dt,'RRULE:FREQ=DAILY','SUMMARY:الخلوة — وقت هدوء مع ربنا 🕊️','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:وقت الخلوة','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khalwa-reminder.ics';document.body.appendChild(a);a.click();a.remove();
+  toast('افتح الملف من التنزيلات عشان يتضاف للتقويم ✓');
+}
+
 /* ================= Render ================= */
 async function render(){
   const v=document.getElementById('view');
@@ -600,6 +756,9 @@ async function render(){
         document.getElementById('notesSaved').textContent='✓ اتحفظت';
       });
     }
+  }else if(state.tab==='journal'){
+    v.innerHTML=journalHTML();
+    bindJournal();
   }else{
     v.innerHTML=bibleHTML();
   }
