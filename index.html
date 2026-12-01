@@ -214,10 +214,14 @@ async function getContent(b,c){
   const k=b+'-'+c;
   if(k in CONTENTS)return CONTENTS[k];
   try{
-    const r=await fetch('content-'+(b+1)+'.json');
-    if(!r.ok)throw 0;
-    const book=await r.json();
-    CONTENTS[k]=book[String(c+1)]||null;
+    for(const sfx of ['','b','c']){
+      const r=await fetch('content-'+(b+1)+sfx+'.json');
+      if(!r.ok)continue;
+      const book=await r.json();
+      const ch=book[String(c+1)];
+      if(ch){CONTENTS[k]=ch;return ch;}
+    }
+    CONTENTS[k]=null;
   }catch(e){CONTENTS[k]=null;}
   return CONTENTS[k];
 }
