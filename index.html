@@ -173,9 +173,31 @@ const ARD='٠١٢٣٤٥٦٧٨٩';
 const arNum=n=>String(n).replace(/\d/g,d=>ARD[d]);
 const norm=s=>s.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 const refStr=(b,c,v)=>BIBLE.b[b].n+' '+arNum(c+1)+(v?':'+arNum(v):'');
+/* ---- safety net: mirror saved data to IndexedDB, restore anything missing, ask for persistent storage ---- */
+const KHDB={
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('khalwa-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async put(o){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(o,'snap');t.oncomplete=()=>{db.close();res();};t.onerror=()=>rej(t.error);});},
+  async get(){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('snap');q.onsuccess=()=>{db.close();res(q.result);};q.onerror=()=>rej(q.error);});}
+};
+function khSnapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('kh.'))o[k]=localStorage.getItem(k);}}catch(e){}return o;}
+let _khT=null;
+function khMirrorNow(){try{const o=khSnapshot();if(Object.keys(o).length)KHDB.put(o).catch(()=>{});}catch(e){}}
+function khMirrorSoon(){clearTimeout(_khT);_khT=setTimeout(khMirrorNow,400);}
+(function(){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
+  try{
+    KHDB.get().then(o=>{
+      if(o){let n=0;for(const k in o){if(localStorage.getItem(k)===null){localStorage.setItem(k,o[k]);n++;}}
+        if(n&&!sessionStorage.getItem('khr')){sessionStorage.setItem('khr','1');location.reload();return;}}
+      khMirrorNow();
+    }).catch(()=>{});
+  }catch(e){}
+  addEventListener('pagehide',khMirrorNow);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')khMirrorNow();});
+})();
 const LS={
   get(k,d){try{const v=localStorage.getItem('kh.'+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){localStorage.setItem('kh.'+k,JSON.stringify(v))}
+  set(k,v){localStorage.setItem('kh.'+k,JSON.stringify(v));khMirrorSoon();}
 };
 let HL=LS.get('hl',{});          // {"b:c:v": "#rrggbb"}
 let NOTES=LS.get('notes',{});    // {dateISO:{b,c,text}}
