@@ -961,7 +961,8 @@ function charsListHTML(C,q){
     if(p.g!==g){g=p.g;h+=`<div class="exp-period">${g}</div>`;}
     n++;
     const role=(p.card&&p.card[1])?p.card[1][1]:'';
-    h+=`<button class="exp-item" onclick="exGo('char',${i})">${p.n}<small>${p.al?p.al+' — ':''}${role}</small></button>`;
+    const al=(p.al&&role.indexOf(p.al)!==0)?p.al+' — ':'';
+    h+=`<button class="exp-item" onclick="exGo('char',${i})">${p.n}<small>${al}${role}</small></button>`;
   });
   if(!n)h=`<p style="color:#6b8f7d;font-size:14px">مفيش نتايج لـ «${q.replace(/</g,'')}». جرّب اسم تاني.</p>`;
   return h;
