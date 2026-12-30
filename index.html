@@ -354,7 +354,7 @@ function planTodayIdx(){
 function planDayDone(i){return (PLANREAD[i]||[]).length>=planPortion(i).length;}
 function planCompleteDays(){let n=0;for(let i=0;i<PLAN_DAYS;i++)if(planDayDone(i))n++;return n;}
 function startPlan(){SETTINGS.plan={start:todayISO()};LS.set('settings',SETTINGS);render();}
-function openPlanDay(i){const p=planPortion(i);state.planPortion=p;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
+function openPlanDay(i){const p=planPortion(i);state.planPortion=p;state.planOnly=false;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
 function openPlanChapter(b,c){state.dayB=b;state.dayC=c;openDay();}
 
 function showTab(t){if(t==='khalwa'&&(state.view==='plan'||state.view==='myplan'||state.view==='remind'))state.view='home';state.tab=t;
@@ -414,7 +414,7 @@ function homeHTML(){
       <select id="selCh" onchange="state.dayC=+this.value">`;
   BIBLE.b[state.dayB].c.forEach((_,i)=>{h+=`<option value="${i}"${i===state.dayC?' selected':''}>أصحاح ${arNum(i+1)}</option>`;});
   h+=`</select></div>
-    <button class="btn gold" onclick="state.planPortion=null;openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
+    <button class="btn gold" onclick="state.planPortion=null;state.planOnly=false;openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
     ${doneToday?`<div class="muted" style="margin-top:6px">✓ خلوة النهاردة اتسجلت (${refStr(doneToday.b,doneToday.c)})</div>`:''}
   </div>`;
   if(!IS_STANDALONE&&'ontouchstart' in window&&!LS.get('nostdnote',false)){
@@ -467,7 +467,7 @@ function myStartPlan(){
   MYREAD=[];LS.set('myplan',MYPLAN);LS.set('myread',MYREAD);
   state.myEdit=false;render();toast(msg);
 }
-function openMyDay(i){const p=myPlanPortion(i);state.planPortion=p;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
+function openMyDay(i){const p=myPlanPortion(i);state.planPortion=p;state.planOnly=true;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
 function myPlanPageHTML(){
   let h=SUBBACK;
   h+=`<div class="card"><h2><span class="ico">📖</span> خطتي</h2>`;
@@ -540,6 +540,7 @@ function remindPageHTML(){
 let dayContent=undefined; // undefined=loading, null=none, obj
 let memState={v:1,step:0};
 async function openDay(){
+  if(!state.planPortion)state.planOnly=false;
   state.view='day';
   state.dayStage=0;
   dayContent=undefined;
@@ -600,20 +601,22 @@ function dayHTML(){
   const today=todayISO();
   const doneToday=!!DONE[today];
   if(state.dayStage==null)state.dayStage=0;
-  const st=state.dayStage,last=STAGES.length-1;
+  const stages=state.planOnly?STAGES.slice(0,3):STAGES;
+  if(state.dayStage>stages.length-1)state.dayStage=stages.length-1;
+  const st=state.dayStage,last=stages.length-1;
   let h=`<button class="back" onclick="state.view='home';render()">→ رجوع</button>`;
   if(state.planPortion&&state.planPortion.length>1){
-    h+=`<div class="card" style="padding:12px 14px"><div class="muted" style="margin-bottom:6px">جزء النهاردة من خطة السنة:</div><div class="chips">`;
+    h+=`<div class="card" style="padding:12px 14px"><div class="muted" style="margin-bottom:6px">جزء النهاردة من ${state.planOnly?'خطتك':'خطة السنة'}:</div><div class="chips">`;
     state.planPortion.forEach(p=>{h+=`<button class="chip${p[0]===b&&p[1]===c?' pcur':''}" onclick="openPlanChapter(${p[0]},${p[1]})">${BIBLE.b[p[0]].n} ${arNum(p[1]+1)}</button>`;});
     h+=`</div></div>`;
   }
   h+=`<div class="steps">`;
-  STAGES.forEach((s2,i)=>{h+=`<button class="${i===st?'on':''}" onclick="state.dayStage=${i};render();window.scrollTo({top:0,behavior:'smooth'})">${s2.ico} ${s2.n}</button>`;});
+  stages.forEach((s2,i)=>{h+=`<button class="${i===st?'on':''}" onclick="state.dayStage=${i};render();window.scrollTo({top:0,behavior:'smooth'})">${s2.ico} ${s2.n}</button>`;});
   h+=`</div>`;
   h+=stageHTML(st,b,c);
   h+=`<div class="row stagenav">`;
-  if(st>0)h+=`<button class="btn soft" onclick="state.dayStage=${st-1};render();window.scrollTo({top:0,behavior:'smooth'})">→ السابق: ${STAGES[st-1].n}</button>`;
-  if(st<last)h+=`<button class="btn gold" onclick="state.dayStage=${st+1};render();window.scrollTo({top:0,behavior:'smooth'})">التالي: ${STAGES[st+1].n} ←</button>`;
+  if(st>0)h+=`<button class="btn soft" onclick="state.dayStage=${st-1};render();window.scrollTo({top:0,behavior:'smooth'})">→ السابق: ${stages[st-1].n}</button>`;
+  if(st<last)h+=`<button class="btn gold" onclick="state.dayStage=${st+1};render();window.scrollTo({top:0,behavior:'smooth'})">التالي: ${stages[st+1].n} ←</button>`;
   h+=`</div>`;
   if(st===last){
     h+=doneToday
