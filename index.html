@@ -695,8 +695,11 @@ function finishDay(){
     if(fi!=null){const di=FLATDAY[fi];const arr=PLANREAD[di]=PLANREAD[di]||[];const key=state.dayB+':'+state.dayC;if(!arr.includes(key))arr.push(key);LS.set('planread',PLANREAD);}
   }
   if(MYPLAN&&state.planPortion){
-    const key=state.dayB+':'+state.dayC;
-    if(myPlanChapters(MYPLAN.scope).some(p=>p[0]===state.dayB&&p[1]===state.dayC)&&!MYREAD.includes(key)){MYREAD.push(key);LS.set('myread',MYREAD);}
+    const list=state.planOnly?state.planPortion:[[state.dayB,state.dayC]];
+    const inPlan=new Set(myPlanChapters(MYPLAN.scope).map(myKey));
+    let ch=false;
+    list.forEach(p=>{const k=myKey(p);if(inPlan.has(k)&&!MYREAD.includes(k)){MYREAD.push(k);ch=true;}});
+    if(ch)LS.set('myread',MYREAD);
   }
   render();
   setTimeout(()=>toast('ربنا يبارك وقتك معاه 🤍🔥'),100);
