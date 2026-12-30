@@ -171,7 +171,17 @@ label.switch{display:flex;align-items:center;gap:10px;font-size:16px}
 let BIBLE=null; // {b:[{n,c:[[v...]...]}]}
 const ARD='٠١٢٣٤٥٦٧٨٩';
 const arNum=n=>String(n).replace(/\d/g,d=>ARD[d]);
-const norm=s=>s.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+/* forgiving Arabic normalisation: drops diacritics/tatweel/punctuation, unifies letter forms */
+const ALFMAP={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ة':'ه','ى':'ي','ؤ':'و','ئ':'ي'};
+const norm=s=>String(s)
+  .replace(/ﷲ/g,'الله')
+  .replace(/[\uFEF5-\uFEFA]/g,'لا')
+  .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+  .replace(/[٠-٩]/g,d=>ARD[d])
+  .replace(/[^\u0621-\u064Aa-zA-Z0-9 ]+/g,' ')
+  .replace(/[أإآٱةىؤئ]/g,c=>ALFMAP[c])
+  .replace(/ +/g,' ')
+  .trim();
 const refStr=(b,c,v)=>BIBLE.b[b].n+' '+arNum(c+1)+(v?':'+arNum(v):'');
 /* ---- safety net: mirror saved data to IndexedDB, restore anything missing, ask for persistent storage ---- */
 const KHDB={
@@ -615,7 +625,7 @@ let bibleView={mode:'books'}; // books | chapters | chapter | search
 function bibleHTML(){
   let h='';
   if(bibleView.mode==='books'){
-    h+=`<div class="card"><input type="text" id="searchBox" placeholder="🔍 دوّر على كلمة أو آية في الكتاب كله…" onkeydown="if(event.key==='Enter')doSearch(this.value)"></div>`;
+    h+=`<div class="card"><div class="row" style="align-items:center"><input type="text" id="searchBox" placeholder="🔍 دوّر على كلمة أو آية في الكتاب كله…" onkeydown="if(event.key==='Enter')doSearch(this.value)"><button class="btn gold" style="width:auto;margin:0;padding:9px 16px" onclick="doSearch(document.getElementById('searchBox').value)">دوّر</button></div></div>`;
     const bt=bibleView.t||'nt';
     h+=`<div class="card"><h2><span class="ico">📚</span> أسفار الكتاب المقدس</h2>
       <div class="tt-toggle">
@@ -645,28 +655,114 @@ function bibleHTML(){
         ${c<BIBLE.b[b].c.length-1?`<button class="btn soft" onclick="bibleView={mode:'chapter',b:${b},c:${c+1},scrollV:1};render()">التالي</button>`:''}
       </div></div>`;
   }else if(bibleView.mode==='search'){
+    const hits=bibleView.hits||[],near=bibleView.near||[];
     h+=`<button class="back" onclick="bibleView={mode:'books'};render()">→ رجوع</button>`;
-    h+=`<div class="card"><input type="text" id="searchBox" value="${bibleView.q.replace(/"/g,'&quot;')}" placeholder="🔍 دوّر تاني…" onkeydown="if(event.key==='Enter')doSearch(this.value)">
-    <div class="muted" style="margin:6px 0">${arNum(bibleView.hits.length)} نتيجة${bibleView.hits.length>=60?' (أول ٦٠)':''} عن «${bibleView.q}»</div>`;
-    bibleView.hits.forEach(hit=>{
+    h+=`<div class="card"><div class="row" style="align-items:center"><input type="text" id="searchBox" value="${escA(bibleView.q)}" placeholder="🔍 دوّر تاني…" onkeydown="if(event.key==='Enter')doSearch(this.value)"><button class="btn gold" style="width:auto;margin:0;padding:9px 16px" onclick="doSearch(document.getElementById('searchBox').value)">دوّر</button></div>`;
+    if(hits.length)h+=`<div class="muted" style="margin:6px 0">${arNum(hits.length)} نتيجة${hits.length>=60?' (أول ٦٠)':''} عن «${escT(bibleView.q)}»</div>`;
+    hits.forEach(hit=>{
       h+=`<div class="hit" onclick="gotoChapter(${hit.b},${hit.c},${hit.v})"><div class="ref">${refStr(hit.b,hit.c,hit.v)}</div><div>${hit.t}</div></div>`;
     });
+    if(!hits.length&&!near.length)h+=`<div class="muted" style="margin:10px 0">مفيش حاجة قريبة من «${escT(bibleView.q)}» — جرّب كلمة واحدة بس.</div>`;
+    if(near.length){
+      h+=`<div class="muted" style="margin:12px 0 6px;font-weight:600">${hits.length?'نتايج قريبة كمان:':'مفيش نتائج مطابقة، أقرب حاجة:'}</div>`;
+      near.forEach(hit=>{
+        h+=`<div class="hit" onclick="gotoChapter(${hit.b},${hit.c},${hit.v})"><div class="ref">${refStr(hit.b,hit.c,hit.v)}</div><div>${hit.t}</div></div>`;
+      });
+    }
     h+=`</div>`;
   }
   return h;
 }
-function doSearch(q){
-  q=q.trim();if(!q)return;
-  const nq=norm(q);
-  const hits=[];
-  outer:
-  for(let b=0;b<66;b++)for(let c=0;c<BIBLE.b[b].c.length;c++){
-    const ch=BIBLE.b[b].c[c];
-    for(let v=0;v<ch.length;v++){
-      if(norm(ch[v]).includes(nq)){hits.push({b,c,v:v+1,t:ch[v]});if(hits.length>=60)break outer;}
+const escA=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+let NIDX=null; // normalised verse index, built once on the first search
+function buildNIdx(){
+  if(NIDX)return NIDX;
+  const t=[],r=[];
+  for(let b=0;b<BIBLE.b.length;b++){const bk=BIBLE.b[b];
+    for(let c=0;c<bk.c.length;c++){const ch=bk.c[c];
+      for(let v=0;v<ch.length;v++){t.push(norm(ch[v]));r.push([b,c,v+1]);}}}
+  NIDX={t,r};return NIDX;
+}
+const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* probes for one word: the word itself, then one letter dropped / one letter wrong */
+function probes(tok){
+  const out=[tok];const L=tok.length;
+  if(L>=4){
+    out.push(tok.slice(0,L-1),tok.slice(1));
+    for(let i=0;i<L&&i<9;i++)out.push(tok.slice(0,i)+tok.slice(i+1));
+    for(let i=0;i<L&&i<9;i++)out.push(tok.slice(0,i)+'.'+tok.slice(i+1));
+  }
+  const seen=new Set(),res=[];
+  out.forEach(p=>{if(p.replace(/\./g,'').length>=3&&!seen.has(p)){seen.add(p);res.push({p,re:p.indexOf('.')>=0?new RegExp(rxEsc(p)):null});}});
+  res.sort((a,b)=>b.p.length-a.p.length);
+  return res;
+}
+function probeScore(s,list){
+  for(let i=0;i<list.length;i++){
+    const o=list[i];
+    if(o.re){if(o.re.test(s))return o.p.length-1;}
+    else if(s.indexOf(o.p)>=0)return o.p.length;
+  }
+  return 0;
+}
+function fuzzySearch(toks){
+  const idx=buildNIdx();
+  const per=toks.map(probes);
+  const any=new RegExp(per.map(l=>l.map(o=>'('+rxEsc(o.p)+')').join('|')).join('|'));
+  const res=[];
+  for(let i=0;i<idx.t.length;i++){
+    const s=idx.t[i];
+    if(!any.test(s))continue;
+    let sc=0;for(let k=0;k<per.length;k++)sc+=probeScore(s,per[k]);
+    if(sc)res.push([sc,i]);
+  }
+  res.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  return res;
+}
+/* a word typed without spaces ("يسوعالمسيح"): try every split into two halves */
+function splitSearch(tok){
+  const idx=buildNIdx();const L=tok.length;
+  if(L<6)return [];
+  const parts=[];
+  for(let i=3;i<=L-3;i++)parts.push([tok.slice(0,i),tok.slice(i)]);
+  const any=new RegExp(parts.map(p=>'('+rxEsc(p[0])+'|'+rxEsc(p[1])+')').join('|'));
+  const res=[];
+  for(let i=0;i<idx.t.length;i++){
+    const s=idx.t[i];
+    if(!any.test(s))continue;
+    for(let k=0;k<parts.length;k++){
+      if(s.indexOf(parts[k][0])>=0&&s.indexOf(parts[k][1])>=0){res.push([L,i]);break;}
     }
   }
-  bibleView={mode:'search',q,hits};
+  res.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  return res;
+}
+function doSearch(q){
+  q=String(q||'').trim();if(!q)return;
+  const idx=buildNIdx();
+  const mk=i=>{const p=idx.r[i];return{b:p[0],c:p[1],v:p[2],t:BIBLE.b[p[0]].c[p[1]][p[2]-1]};};
+  const toks=norm(q).split(' ').filter(w=>w&&!/^[0-9]+$/.test(w));
+  const phrase=toks.join(' ');
+  if(!phrase){bibleView={mode:'search',q,hits:[],near:[]};render();return;}
+  const exact=[],anyOrder=[];
+  for(let i=0;i<idx.t.length;i++){
+    const t=idx.t[i];
+    if(t.indexOf(phrase)>=0)exact.push(i);
+    else if(toks.length>1&&toks.every(w=>t.indexOf(w)>=0))anyOrder.push(i);
+  }
+  const matched=exact.concat(anyOrder).slice(0,60);
+  let near=[];
+  if(matched.length<3){
+    const seen=new Set(matched);
+    let rows=fuzzySearch(toks);
+    if(!rows.length&&toks.length===1)rows=splitSearch(toks[0]);
+    const cap=matched.length?20:60;
+    for(let k=0;k<rows.length&&near.length<cap;k++){
+      if(seen.has(rows[k][1]))continue;
+      near.push(rows[k][1]);
+    }
+  }
+  bibleView={mode:'search',q,hits:matched.map(mk),near:near.map(mk)};
   render();
 }
 
