@@ -357,7 +357,7 @@ function startPlan(){SETTINGS.plan={start:todayISO()};LS.set('settings',SETTINGS
 function openPlanDay(i){const p=planPortion(i);state.planPortion=p;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
 function openPlanChapter(b,c){state.dayB=b;state.dayC=c;openDay();}
 
-function showTab(t){if(t==='khalwa'&&(state.view==='plan'||state.view==='remind'))state.view='home';state.tab=t;
+function showTab(t){if(t==='khalwa'&&(state.view==='plan'||state.view==='myplan'||state.view==='remind'))state.view='home';state.tab=t;
   document.getElementById('tabKhalwa').classList.toggle('on',t==='khalwa');
   document.getElementById('tabBible').classList.toggle('on',t==='bible');
   document.getElementById('tabJournal').classList.toggle('on',t==='journal');
@@ -387,7 +387,7 @@ function homeHTML(){
       h+=`<div class="remind-bar">🤍 لسه ماخدتش خلوتك… ربنا فرحان بيك وبيتكلم معاك من كلمته.</div>`;
     }
   }
-  h+=`<div style="display:flex;gap:14px;justify-content:flex-end;font-size:14px;margin-top:6px"><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='plan';render()">🗓️ خطة السنة</button><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='remind';render()">⏰ تذكير</button></div>`;
+  h+=`<div style="display:flex;gap:14px;justify-content:flex-end;font-size:14px;margin-top:6px"><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='myplan';render()">📖 خطتي</button><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='plan';render()">🗓️ خطة السنة</button><button class="back" style="font-size:14px;font-weight:400;opacity:.8" onclick="state.view='remind';render()">⏰ تذكير</button></div>`;
   const chapters=new Set(Object.values(DONE).map(d=>d.b+':'+d.c)).size;
   const planOn=!!SETTINGS.plan;
   const pct=planOn?Math.round(planCompleteDays()/PLAN_DAYS*100):0;
@@ -424,6 +424,82 @@ function homeHTML(){
 }
 
 const SUBBACK='<button class="back" onclick="state.view=\'home\';render()">← رجوع لخلوة النهاردة</button>';
+/* ---------- My own plan (scope + duration) ---------- */
+let MYPLAN=LS.get('myplan',null); // {scope:'ot'|'nt'|'all',days:N,start:'YYYY-MM-DD'}
+let MYREAD=LS.get('myread',[]);   // ["b:c",...] chapters read inside my plan
+let myForm={scope:'nt',days:90};
+const MYSCOPE={ot:'العهد القديم',nt:'العهد الجديد',all:'الكتاب كله'};
+function myPlanChapters(scope){
+  const out=[];
+  for(let b=0;b<66;b++){
+    if(scope==='ot'&&b>38)continue;
+    if(scope==='nt'&&b<39)continue;
+    const bk=BIBLE.b[b];for(let c=0;c<bk.c.length;c++)out.push([b,c]);
+  }
+  return out;
+}
+function myPlanDays(){return MYPLAN?Math.min(MYPLAN.days,myPlanChapters(MYPLAN.scope).length):0;}
+function myPlanPortion(i){
+  const list=myPlanChapters(MYPLAN.scope),n=list.length,d=myPlanDays();
+  const base=Math.floor(n/d),rem=n%d;
+  const s=i*base+Math.min(i,rem),l=base+(i<rem?1:0);
+  return list.slice(s,s+l);
+}
+function myPlanToday(){
+  if(!MYPLAN)return 0;
+  const diff=Math.floor((new Date(todayISO()+'T00:00:00')-new Date(MYPLAN.start+'T00:00:00'))/86400000);
+  return Math.max(0,Math.min(myPlanDays()-1,diff));
+}
+function myKey(p){return p[0]+':'+p[1];}
+function myPlanDoneCount(){const set=new Set(MYREAD);let n=0;myPlanChapters(MYPLAN.scope).forEach(p=>{if(set.has(myKey(p)))n++;});return n;}
+function myDayDone(i){const set=new Set(MYREAD);return myPlanPortion(i).every(p=>set.has(myKey(p)));}
+function mySetScope(s){myForm.scope=s;render();}
+function myStartPlan(){
+  const inp=document.getElementById('myDays');
+  let d=parseInt(String(inp?inp.value:'').replace(/[٠-٩]/g,c=>ARD.indexOf(c)),10);
+  const max=myPlanChapters(myForm.scope).length;
+  if(!d||d<1){toast('اكتب عدد أيام صحيح');return;}
+  if(MYPLAN&&!confirm('تبدأ خطة جديدة؟ تقدّم الخطة القديمة هيبدأ من الأول.'))return;
+  let msg='خطتك جاهزة 🤍';
+  if(d>max){d=max;msg='أقصى مدة لـ'+MYSCOPE[myForm.scope]+' '+arNum(max)+' يوم — عملتها كده';}
+  myForm.days=d;
+  MYPLAN={scope:myForm.scope,days:d,start:todayISO()};
+  MYREAD=[];LS.set('myplan',MYPLAN);LS.set('myread',MYREAD);
+  state.myEdit=false;render();toast(msg);
+}
+function openMyDay(i){const p=myPlanPortion(i);state.planPortion=p;state.dayB=p[0][0];state.dayC=p[0][1];openDay();}
+function myPlanPageHTML(){
+  let h=SUBBACK;
+  h+=`<div class="card"><h2><span class="ico">📖</span> خطتي</h2>`;
+  if(!MYPLAN||state.myEdit){
+    const n=myPlanChapters(myForm.scope).length;
+    h+=`<div class="muted">اختار النطاق واكتب المدة بالأيام، وأنا هقسم الأصحاحات عليهم بالتساوي.</div>
+    <div class="tt-toggle" style="margin:10px 0">
+      ${['ot','nt','all'].map(s=>`<button class="${myForm.scope===s?'on':''}" onclick="mySetScope('${s}')">${MYSCOPE[s]}</button>`).join('')}
+    </div>
+    <div class="muted">${MYSCOPE[myForm.scope]}: ${arNum(n)} أصحاح — اكتب المدة بالأيام</div>
+    <div class="row" style="margin-top:8px;align-items:center"><input type="number" id="myDays" inputmode="numeric" min="1" max="${n}" value="${myForm.days}" placeholder="عدد الأيام"><span class="muted">يوم</span></div>
+    <button class="btn gold" style="margin-top:10px" onclick="myStartPlan()">${MYPLAN?'ابدأ الخطة الجديدة':'ابدأ خطتي'}</button>`;
+    if(MYPLAN)h+=`<button class="back" style="margin-top:8px" onclick="state.myEdit=false;render()">→ رجوع لخطتي</button>`;
+  }else{
+    const d=myPlanDays(),ti=myPlanToday(),p=myPlanPortion(ti);
+    const total=myPlanChapters(MYPLAN.scope).length,done=myPlanDoneCount();
+    const pct=Math.round(done/total*100);
+    h+=`<div class="muted">${MYSCOPE[MYPLAN.scope]} — ${arNum(total)} أصحاح في ${arNum(d)} يوم</div>
+    <div class="muted">اليوم ${arNum(ti+1)} من ${arNum(d)} — إنجازك: ${arNum(pct)}٪</div>
+    <div class="planbar"><div style="width:${pct}%"></div></div>
+    <div style="margin:8px 0"><b>جزء النهاردة:</b> ${planLabel(p)} ${myDayDone(ti)?'<span class="done-flag">✓ خلص</span>':''}</div>
+    <button class="btn gold" onclick="openMyDay(${ti})">اقرأ جزء النهاردة في الخلوة</button>
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:#1e3d2f;font-weight:700">تصفّح أيام الخطة</summary><div class="plangrid">`;
+    for(let i=0;i<d;i++){h+=`<button class="${myDayDone(i)?'pdone ':''}${i===ti?'ptoday':''}" onclick="openMyDay(${i})">${arNum(i+1)}</button>`;}
+    h+=`</div></details>
+    <button class="back" style="margin-top:10px" onclick="state.myEdit=true;render()">✏️ غيّر الخطة</button>
+    <button class="back" style="margin-top:4px" onclick="if(confirm('متأكد إنك عايز توقف خطتك؟ اللي قريته هيفضل متسجل.')){MYPLAN=null;LS.set('myplan',null);render()}">أوقف الخطة</button>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+
 function planPageHTML(){
   const planOn=!!SETTINGS.plan;
   const pct=planOn?Math.round(planCompleteDays()/PLAN_DAYS*100):0;
@@ -614,6 +690,10 @@ function finishDay(){
   if(SETTINGS.plan){
     const fi=FLATIDX[state.dayB+':'+state.dayC];
     if(fi!=null){const di=FLATDAY[fi];const arr=PLANREAD[di]=PLANREAD[di]||[];const key=state.dayB+':'+state.dayC;if(!arr.includes(key))arr.push(key);LS.set('planread',PLANREAD);}
+  }
+  if(MYPLAN&&state.planPortion){
+    const key=state.dayB+':'+state.dayC;
+    if(myPlanChapters(MYPLAN.scope).some(p=>p[0]===state.dayB&&p[1]===state.dayC)&&!MYREAD.includes(key)){MYREAD.push(key);LS.set('myread',MYREAD);}
   }
   render();
   setTimeout(()=>toast('ربنا يبارك وقتك معاه 🤍🔥'),100);
@@ -917,7 +997,7 @@ function downloadICS(){
 async function render(){
   const v=document.getElementById('view');
   if(state.tab==='khalwa'){
-    v.innerHTML=(state.view==='day')?dayHTML():state.view==='plan'?planPageHTML():state.view==='remind'?remindPageHTML():homeHTML();
+    v.innerHTML=(state.view==='day')?dayHTML():state.view==='plan'?planPageHTML():state.view==='myplan'?myPlanPageHTML():state.view==='remind'?remindPageHTML():homeHTML();
     const ta=document.getElementById('notesTa');
     if(ta){
       ta.addEventListener('input',()=>{
@@ -1213,7 +1293,7 @@ async function boot(){
 /* ---------- back navigation (swipe from edge + system back) ---------- */
 function canBack(){
   if(document.querySelector('.sheet'))return true;
-  if(state.tab==='khalwa')return state.view==='day'||state.view==='plan'||state.view==='remind';
+  if(state.tab==='khalwa')return state.view==='day'||state.view==='plan'||state.view==='myplan'||state.view==='remind';
   if(state.tab==='bible')return !!bibleView&&bibleView.mode!=='books';
   if(state.tab==='explore')return exView.mode!=='home';
   return false;
