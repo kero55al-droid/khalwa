@@ -686,6 +686,7 @@ function dayHTML(){
   const stages=STAGES;
   const st=state.dayStage,last=stages.length-1;
   let h=`<button class="back" onclick="state.view='home';render()">→ رجوع</button>`;
+  h+=`<div style="text-align:left;margin:-6px 2px 6px"><button class="back" style="font-size:14px;font-weight:400;opacity:.75" onclick="const el=document.getElementById('devcal');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})">🗓️ تقويم خلواتي ↓</button></div>`;
   h+=`<div class="steps">`;
   stages.forEach((s2,i)=>{h+=`<button class="${i===st?'on':''}" onclick="state.dayStage=${i};render();window.scrollTo({top:0,behavior:'smooth'})">${s2.ico} ${s2.n}</button>`;});
   h+=`</div>`;
@@ -986,7 +987,7 @@ function calHTML(mode){
   const dim=new Date(y,m+1,0).getDate();
   const monthName=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(first);
   const dows=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'];
-  let h=`<div class="card"><h2><span class="ico">${dev?'🗓️':'📖'}</span> ${dev?'تقويم خلواتي':'تقويم قراءاتي'}</h2>
+  let h=`<div class="card"${dev?' id="devcal"':''}><h2><span class="ico">${dev?'🗓️':'📖'}</span> ${dev?'تقويم خلواتي':'تقويم قراءاتي'}</h2>
   <div class="calhead"><button onclick="calShift(-1,'${dev?'dev':'read'}')">‹ اللي فات</button><b style="color:#1e3d2f">${monthName}</b><button onclick="calShift(1,'${dev?'dev':'read'}')">الجاي ›</button></div>
   <div class="calgrid">`;
   dows.forEach(d=>h+=`<div class="dow">${d}</div>`);
