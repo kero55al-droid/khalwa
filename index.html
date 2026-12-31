@@ -426,6 +426,7 @@ const SUBBACK='<button class="back" onclick="state.view=\'home\';render()">← �
 /* ---------- My own plan (scope + duration) ---------- */
 let MYPLAN=LS.get('myplan',null); // {scope:'ot'|'nt'|'all',days:N,start:'YYYY-MM-DD'}
 let MYREAD=LS.get('myread',[]);   // ["b:c",...] chapters read inside my plan
+let READDAYS=LS.get('readdays',{}); // {dateISO:["b:c",...]} what he actually read each day
 let myForm={scope:'nt',days:90};
 const MYSCOPE={ot:'العهد القديم',nt:'العهد الجديد',all:'الكتاب كله'};
 function myPlanChapters(scope){
@@ -520,7 +521,7 @@ function planPageHTML(){
     <button class="back" style="margin-top:8px" onclick="if(confirm('متأكد إنك عايز توقف خطة السنة؟ اللي قريته هيفضل متسجل.')){SETTINGS.plan=null;LS.set('settings',SETTINGS);render()}">أوقف الخطة</button>`;
   }
   h+=`</div>`;
-  h+=calHTML();
+  h+=calHTML('read');
   return h;
 }
 function remindPageHTML(){
@@ -545,6 +546,9 @@ function markRead(p){
   const fi=FLATIDX[key];
   if(fi!=null&&FLATDAY[fi]!=null){const di=FLATDAY[fi];const arr=PLANREAD[di]=PLANREAD[di]||[];if(!arr.includes(key)){arr.push(key);ch=true;}}
   if(MYPLAN&&MYREAD.indexOf(key)<0&&myPlanChapters(MYPLAN.scope).some(q=>q[0]===b&&q[1]===c)){MYREAD.push(key);ch=true;}
+  const d=todayISO();
+  const day=READDAYS[d]=READDAYS[d]||[];
+  if(day.indexOf(key)<0){day.push(key);LS.set('readdays',READDAYS);}
   if(ch){LS.set('planread',PLANREAD);LS.set('myread',MYREAD);}
 }
 function readDone(list){
@@ -695,6 +699,7 @@ function dayHTML(){
       ?`<div class="card" style="text-align:center"><span class="done-flag">✓ خلوة النهاردة اتسجلت — ربنا يفرّح قلبك بيها</span></div>`
       :`<button class="btn gold" style="font-size:20px" onclick="finishDay()">✓ خلصت خلوة النهاردة</button>`;
   }
+  h+=calHTML('dev');
   return h;
 }
 function stageHTML(st,b,c){
@@ -969,17 +974,20 @@ function bindJournal(){
 }
 
 /* ---------- Progress calendar ---------- */
-let calState={y:new Date().getFullYear(),m:new Date().getMonth()};
-function calShift(d){calState.m+=d;if(calState.m<0){calState.m=11;calState.y--;}if(calState.m>11){calState.m=0;calState.y++;}render();}
-function calHTML(){
-  const{y,m}=calState;
+let calState={y:new Date().getFullYear(),m:new Date().getMonth()};      // reading calendar
+let calStateDev={y:new Date().getFullYear(),m:new Date().getMonth()};   // devotion calendar
+function calShift(d,mode){const s=mode==='dev'?calStateDev:calState;s.m+=d;if(s.m<0){s.m=11;s.y--;}if(s.m>11){s.m=0;s.y++;}render();}
+function calHTML(mode){
+  const dev=mode==='dev';
+  const{y,m}=dev?calStateDev:calState;
+  const store=dev?DONE:READDAYS;
   const first=new Date(y,m,1);
   const startIdx=(first.getDay()+1)%7; // Saturday-first
   const dim=new Date(y,m+1,0).getDate();
   const monthName=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(first);
   const dows=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'];
-  let h=`<div class="card"><h2><span class="ico">🗓️</span> تقويم خلواتي</h2>
-  <div class="calhead"><button onclick="calShift(-1)">‹ اللي فات</button><b style="color:#1e3d2f">${monthName}</b><button onclick="calShift(1)">الجاي ›</button></div>
+  let h=`<div class="card"><h2><span class="ico">${dev?'🗓️':'📖'}</span> ${dev?'تقويم خلواتي':'تقويم قراءاتي'}</h2>
+  <div class="calhead"><button onclick="calShift(-1,'${dev?'dev':'read'}')">‹ اللي فات</button><b style="color:#1e3d2f">${monthName}</b><button onclick="calShift(1,'${dev?'dev':'read'}')">الجاي ›</button></div>
   <div class="calgrid">`;
   dows.forEach(d=>h+=`<div class="dow">${d}</div>`);
   for(let i=0;i<startIdx;i++)h+='<div></div>';
@@ -987,11 +995,14 @@ function calHTML(){
   let monthCount=0;
   for(let d=1;d<=dim;d++){
     const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    if(DONE[iso])monthCount++;
-    const cls='calday'+(DONE[iso]?' kdone':'')+(iso===tIso?' ktoday':'')+(iso>tIso?' dim':'');
+    const marked=dev?!!store[iso]:(!!store[iso]&&store[iso].length>0);
+    if(marked)monthCount++;
+    const cls='calday'+(marked?' kdone':'')+(iso===tIso?' ktoday':'')+(iso>tIso?' dim':'');
     h+=`<div class="${cls}">${arNum(d)}</div>`;
   }
-  h+=`</div><div class="muted" style="margin-top:8px;text-align:center">${monthCount?`الشهر ده: ${arNum(monthCount)} ${monthCount===1?'يوم':'أيام'} مع ربنا 🤍 `:'أي وقت تبدأ فيه هو وقت صح 🤍 '}<br>مفيش هنا عدّاد يزعّل — كل يوم معاه محفوظ، والبداية من جديد دايمًا مفتوحة.</div></div>`;
+  h+=dev
+    ?`</div><div class="muted" style="margin-top:8px;text-align:center">${monthCount?`الشهر ده: ${arNum(monthCount)} ${monthCount===1?'يوم':'أيام'} مع ربنا 🤍 `:'أي وقت تبدأ فيه هو وقت صح 🤍 '}<br>مفيش هنا عدّاد يزعّل — كل يوم معاه محفوظ، والبداية من جديد دايمًا مفتوحة.</div></div>`
+    :`</div><div class="muted" style="margin-top:8px;text-align:center">${monthCount?`الشهر ده: ${arNum(monthCount)} ${monthCount===1?'يوم':'أيام'} قراءة 📖 `:'لسه مفيش قراءة الشهر ده — افتح أي أصحاح وهو هيتحسب لوحده.'}<br>كل أصحاح تقراه بيتسجل هنا، ولو قرأت أصحاح من جزء يومك اليوم ده بياخد ✓ في الخطة.</div></div>`;
   return h;
 }
 
