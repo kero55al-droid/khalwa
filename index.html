@@ -263,6 +263,19 @@ function streakInfo(){
 }
 
 /* ================= Content ================= */
+const QDCACHE={};
+async function getQDist(b,c){
+  for(const sfx of ['','b','c']){
+    const key=(b+1)+sfx;
+    if(!(key in QDCACHE)){
+      try{const r=await fetch('qdist-'+key+'.json');QDCACHE[key]=r.ok?await r.json():null;}
+      catch(e){QDCACHE[key]=null;}
+    }
+    const book=QDCACHE[key];
+    if(book&&book[String(c+1)])return book[String(c+1)];
+  }
+  return null;
+}
 async function getContent(b,c){
   const k=b+'-'+c;
   if(k in CONTENTS)return CONTENTS[k];
@@ -632,6 +645,7 @@ function readingHTML(){
 
 /* ---------- Khalwa day view ---------- */
 let dayContent=undefined; // undefined=loading, null=none, obj
+let dayQDist=null;         // authored wrong options for this chapter, or null
 let memState={v:1,step:0};
 async function openDay(){
   state.view='day';
@@ -639,6 +653,7 @@ async function openDay(){
   dayContent=undefined;
   render();
   dayContent=await getContent(state.dayB,state.dayC);
+  dayQDist=await getQDist(state.dayB,state.dayC);
   const k=state.dayB+':'+state.dayC;
   memState.v=MEMREF[k]||(dayContent&&dayContent.memoryVerse?dayContent.memoryVerse.v:1);
   memState.step=0;
@@ -719,6 +734,13 @@ function qaOpts(b,c,qi){
   const ct=dayContent;
   if(!ct||!ct.questions||!ct.questions[qi])return [];
   const qs=ct.questions,correct=qs[qi].a,pool=[];
+  const auth=dayQDist&&dayQDist[String(qi)];
+  if(auth&&auth.length>=2){
+    const opts=[correct,auth[0],auth[1]].map((t,i)=>({t,correct:i===0}));
+    const seed=qaHash(b+':'+c+':'+qi);
+    for(let i=opts.length-1;i>0;i--){const j=(seed*(i+7))%(i+1);const tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;}
+    return opts;
+  }
   qs.forEach((q,i)=>{if(i!==qi&&q.a&&q.a!==correct&&pool.indexOf(q.a)<0)pool.push(q.a);});
   if(pool.length<2){
     [[b,c-1],[b,c+1]].forEach(([bb,cc])=>{

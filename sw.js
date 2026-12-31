@@ -1,4 +1,4 @@
-const CACHE='khalwa-v84';
+const CACHE='khalwa-v85';
 const CORE=['./','index.html','manifest.json','23-icon-192.png','8-icon-512.png','content-index.json','content-19b.json','content-19c.json','content-23b.json','content-24b.json','content-26b.json','topics.json','harmony.json','journeys.json','3-biblegz-1','11-biblegz-2','5-biblegz-3','16-biblegz-4part-00','18-biblegz-4q-00','21-biblegz-4q-01'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
@@ -24,7 +24,7 @@ self.addEventListener('fetch',e=>{
   }
   if(url.origin!==location.origin)return;
   // network-first for the app shell and the content index, so updates land
-  const netFirst=/index\.html$|content-index\.json$|(christ|characters\d*|content-[0-9a-z]+|topics|harmony|journeys)\.json$|\/$/.test(url.pathname);
+  const netFirst=/index\.html$|content-index\.json$|(christ|characters\d*|content-[0-9a-z]+|qdist-[0-9a-z]+|topics|harmony|journeys)\.json$|\/$/.test(url.pathname);
   if(netFirst){
     e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))));
   }else{
