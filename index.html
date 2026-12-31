@@ -55,6 +55,16 @@ input[type=color]{width:52px;height:40px;border:none;background:none;padding:0;c
 .qa .q{font-weight:700;color:#1e3d2f;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 .qa .a{display:none;margin-top:8px;color:#4a4636;border-top:1px dashed #e0d9bd;padding-top:8px}
 .qa.open .a{display:block}
+.qa2{border:1px solid #e6ddc8;border-radius:16px;padding:12px 14px;margin:10px 0;background:#fff}
+.qa2 .q2{font-weight:700;color:#1e3d2f;margin-bottom:8px}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{text-align:right;background:#f7f6ee;border:1px solid #d9dfc9;border-radius:12px;padding:10px 12px;font-size:16px;color:#2b2b28;line-height:1.6;font-family:inherit}
+.qopt.right{background:#e6f0e3;border-color:#4d6f5d;font-weight:700}
+.qopt.wrong{background:#f7e6e2;border-color:#b06a5a}
+.qopt[disabled]{opacity:.9;cursor:default}
+.qfeed{margin-top:10px;padding-top:8px;border-top:1px dashed #e0d9bd;font-size:16px;line-height:1.8}
+.qfeed.ok{color:#2e5b3e}
+.qfeed.no{color:#8a3b2c}
 .mem-word{display:inline-block;min-width:1.2em;padding:0 2px;border-radius:6px}
 .mem-gap{background:#e6ead8;color:transparent;cursor:pointer;border-bottom:2px dashed #4d6f5d;min-width:2.2em}
 .mem-gap.peek{color:#1e3d2f;background:#eef1e0}
@@ -702,6 +712,29 @@ function dayHTML(){
   }
   return h;
 }
+/* ---------- devotion questions as multiple choice ---------- */
+let qaPick={}; // "b:c:qi" -> chosen option index
+function qaHash(s){let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return Math.abs(x);}
+function qaOpts(b,c,qi){
+  const ct=dayContent;
+  if(!ct||!ct.questions||!ct.questions[qi])return [];
+  const qs=ct.questions,correct=qs[qi].a,pool=[];
+  qs.forEach((q,i)=>{if(i!==qi&&q.a&&q.a!==correct&&pool.indexOf(q.a)<0)pool.push(q.a);});
+  if(pool.length<2){
+    [[b,c-1],[b,c+1]].forEach(([bb,cc])=>{
+      if(pool.length>=2)return;
+      if(bb<0||bb>65||cc<0||cc>=BIBLE.b[bb].c.length)return;
+      const o=CONTENTS[bb+'-'+cc];
+      if(!o||!o.questions)return;
+      o.questions.forEach(q=>{if(q.a&&q.a!==correct&&pool.indexOf(q.a)<0&&pool.length<2)pool.push(q.a);});
+    });
+  }
+  const arr=[correct].concat(pool.slice(0,2)).map((t,i)=>({t,correct:i===0}));
+  const seed=qaHash(b+':'+c+':'+qi);
+  for(let i=arr.length-1;i>0;i--){const j=(seed*(i+7))%(i+1);const tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}
+  return arr;
+}
+function qaChoose(b,c,qi,k){qaPick[b+':'+c+':'+qi]=k;render();}
 function stageHTML(st,b,c){
   const ct=dayContent; // undefined=loading, null=none, obj
   const kind=STAGES[st].k;
@@ -755,11 +788,25 @@ function stageHTML(st,b,c){
   }
   // qa
   if(ct&&ct.questions&&ct.questions.length){
-    let h=`<div class="card expl"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>`;
+    let h=`<div class="card expl"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>
+      <div class="muted" style="margin-bottom:4px">اختار إجابة واحدة من التلاتة، وهقولك صح ولا لأ وليه.</div>`;
     ct.questions.forEach((q,i)=>{
-      h+=`<div class="qa" onclick="this.classList.toggle('open')"><div class="q"><span>${arNum(i+1)}. ${q.q}</span><span>👁️</span></div><div class="a">${q.a}</div></div>`;
+      const opts=qaOpts(b,c,i);
+      const picked=qaPick[b+':'+c+':'+i];
+      h+=`<div class="qa2"><div class="q2">${arNum(i+1)}. ${q.q}</div><div class="qopts">`;
+      opts.forEach((o,k)=>{
+        let cls='qopt';
+        if(picked!=null){if(o.correct)cls+=' right';else if(k===picked)cls+=' wrong';}
+        h+=`<button class="${cls}"${picked!=null?' disabled':''} onclick="qaChoose(${b},${c},${i},${k})">${o.t}</button>`;
+      });
+      h+=`</div>`;
+      if(picked!=null){
+        const ok=opts[picked]&&opts[picked].correct;
+        h+=`<div class="qfeed ${ok?'ok':'no'}">${ok?'✓ صح — ':'✗ مش صح. الإجابة الصح: '}${q.a}</div>`;
+      }
+      h+=`</div>`;
     });
-    return h+`<div class="muted">دوس على السؤال عشان تشوف الإجابة</div></div>`;
+    return h+`</div>`;
   }
   return `<div class="card"><h2><span class="ico">❓</span> أسئلة بسيطة على اللي قريته</h2>
     <div class="note-soft">الأسئلة هتتضاف مع شرح الأصحاح قريب 🤍<br>اسأل نفسك: <b>إيه الآية اللي وقفتني؟ ليه؟ وهطبّق إيه النهاردة؟</b></div></div>`;
