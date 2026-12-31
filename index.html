@@ -416,7 +416,7 @@ function homeHTML(){
     <button class="btn gold" onclick="openDay()">${doneToday?'كمّل خلوة النهاردة':'ابدأ خلوة النهاردة'}</button>
     ${doneToday?`<div class="muted" style="margin-top:6px">✓ خلوة النهاردة اتسجلت (${refStr(doneToday.b,doneToday.c)})</div>`:''}
   </div>`;
-  h+=calHTML('read');
+  h+=calHTML('dev');
   if(!IS_STANDALONE&&'ontouchstart' in window&&!LS.get('nostdnote',false)){
     h+=`<div class="muted" style="margin:14px 2px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>تقدّمك بيتحفظ على الجهاز اللي بتفتح منه. افتح الخلوة دايمًا من أيقونتها على الشاشة الرئيسية عشان تلاقي أيامك وملاحظاتك.</span><button class="back" style="font-size:14px;white-space:nowrap" onclick="LS.set('nostdnote',true);render()">تمام</button></div>`;
   }
@@ -700,7 +700,6 @@ function dayHTML(){
       ?`<div class="card" style="text-align:center"><span class="done-flag">✓ خلوة النهاردة اتسجلت — ربنا يفرّح قلبك بيها</span></div>`
       :`<button class="btn gold" style="font-size:20px" onclick="finishDay()">✓ خلصت خلوة النهاردة</button>`;
   }
-  h+=calHTML('dev');
   return h;
 }
 function stageHTML(st,b,c){
