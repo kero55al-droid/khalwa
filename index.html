@@ -265,7 +265,7 @@ function streakInfo(){
 /* ================= Content ================= */
 const QDCACHE={};
 async function getQDist(b,c){
-  for(const sfx of ['','b','c']){
+  for(const sfx of ['v','','b','c']){
     const key=(b+1)+sfx;
     if(!(key in QDCACHE)){
       try{const r=await fetch('qdist-'+key+'.json');QDCACHE[key]=r.ok?await r.json():null;}
